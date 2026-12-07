@@ -11,6 +11,37 @@
 
   const wurzel = document.documentElement;
   const knoepfe = [...document.querySelectorAll('.menue button')];
+
+  // ---------- Menüeinträge als Erpresserbrief: jeder Buchstabe eigene Schrift, Größe, Lage ----------
+  const BRIEF_SCHRIFTEN = ['"Playfair Display"', '"Alfa Slab One"', '"Archivo Black"', '"Abril Fatface"', 'Anton', '"Bebas Neue"'];
+  let briefSaat = 7;
+  const briefZufall = () => (briefSaat = (briefSaat * 9301 + 49297) % 233280) / 233280;  // immer gleich
+  knoepfe.forEach(k => {
+    const text = k.querySelector('.text').textContent;
+    k.setAttribute('aria-label', text);
+    k.style.setProperty('--neig', (briefZufall() * 6 - 3).toFixed(1) + 'deg');
+    const woerter = document.createElement('span');
+    woerter.className = 'woerter';
+    woerter.setAttribute('aria-hidden', 'true');
+    [...text].forEach((z, i) => {
+      const b = document.createElement('span');
+      if (z === ' ') { b.style.width = '.28em'; b.style.display = 'inline-block'; woerter.append(b); return; }
+      b.className = 'bs';
+      // klein nur bei gut lesbaren Buchstaben (kleines l, i, b … wirkt in schmalen Schriften wie I)
+      const gross = i === 0 || !'aceorstnmuk'.includes(z.toLowerCase()) || briefZufall() < 0.45;
+      b.textContent = gross ? z.toLocaleUpperCase('de') : z.toLocaleLowerCase('de');
+      const schrift = BRIEF_SCHRIFTEN[Math.floor(briefZufall() * BRIEF_SCHRIFTEN.length)];
+      b.style.fontFamily = schrift;
+      if (schrift === '"Playfair Display"') b.style.fontWeight = 900;
+      if (briefZufall() < 0.22 && i > 0) b.classList.add('kasten');
+      b.style.setProperty('--ds', (0.84 + briefZufall() * 0.34).toFixed(2));
+      b.style.setProperty('--dr', (briefZufall() * 16 - 8).toFixed(1) + 'deg');
+      b.style.setProperty('--dy', (briefZufall() * 0.12 - 0.06).toFixed(2) + 'em');
+      b.style.setProperty('--i', i);
+      woerter.append(b);
+    });
+    k.append(woerter);
+  });
   const figur = document.querySelector('.figur');
   const collage = document.querySelector('.collage');
   const wisch = document.querySelector('.wisch');
@@ -147,9 +178,9 @@
     { art: 'splitter schweben', x: 55, y: 80, g: '7vh', r: 120, f: 'var(--hell)', d: '5s' },
     { art: 'schnipsel schweben', x: 52, y: 6, g: 'clamp(18px, 2.4vw, 40px)', r: -8, text: 'SIEH HIN!', d: '8s' },
     { art: 'schnipsel dunkel schweben', x: 88, y: 26, g: 'clamp(16px, 2vw, 34px)', r: 9, text: 'HIRE ME', d: '6s', v: '-2s' },
-    { art: 'schnipsel schweben', x: 25, y: 70, g: 'clamp(14px, 1.7vw, 28px)', r: -5, text: 'PORTFOLIO 2026', d: '7s', v: '-4s' },
-    { art: 'schnipsel dunkel schweben', x: 38, y: 16, g: 'clamp(14px, 1.6vw, 26px)', r: 7, text: 'NEUGIERIG?', d: '9s' },
-    { art: 'schnipsel schweben', x: 30, y: 88, g: 'clamp(14px, 1.6vw, 26px)', r: -14, text: '★ PAVEL ★', d: '6s', v: '-1s' },
+    { art: 'schnipsel schweben', x: 42, y: 15, g: 'clamp(14px, 1.7vw, 28px)', r: -5, text: 'PORTFOLIO 2026', d: '7s', v: '-4s' },
+    { art: 'schnipsel dunkel schweben', x: 24, y: 7, g: 'clamp(14px, 1.6vw, 26px)', r: 7, text: 'NEUGIERIG?', d: '9s' },
+    { art: 'schnipsel schweben', x: 31, y: 95, g: 'clamp(14px, 1.6vw, 26px)', r: -14, text: '★ PAVEL ★', d: '6s', v: '-1s' },
     { art: 'stern5 funkelt', x: 44, y: 46, g: '6vh', r: 10 },
     { art: 'stern5 funkelt', x: 63, y: 4, g: '4vh', r: -12, f: 'var(--hell)', v: '-.6s' },
     { art: 'stern5 funkelt', x: 95, y: 10, g: '7vh', r: 14, v: '-1.2s' },
