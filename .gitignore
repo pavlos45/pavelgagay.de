@@ -4,3 +4,6 @@ Bilder/
 werkzeuge/.freistellen-bin
 .DS_Store
 .claude/
+# Rohinhalte und private Daten (Adresse etc.) bleiben lokal
+INHALTE.md
+Inhalte/

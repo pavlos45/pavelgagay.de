@@ -48,31 +48,79 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 .riesenwort {
   z-index: 2; left: 26vw; top: 50%; white-space: nowrap;
   font-family: var(--titel); font-size: 24vw; line-height: 1; letter-spacing: -.02em;
-  color: transparent; -webkit-text-stroke: 4px var(--dunkel); opacity: .55;
+  color: transparent; -webkit-text-stroke: 4px var(--dunkel); opacity: .35;
   transform: translateY(-50%) rotate(-8deg);
 }
 .riesenwort.neu { animation: wortRein .45s var(--federn); }
 @keyframes wortRein { from { transform: translate(18vw, -50%) rotate(-8deg); opacity: 0; } }
 
-/* ---------- Figuren ---------- */
-.figuren { inset: 0; z-index: 3; pointer-events: none; }
+/* ---------- Figur (eine für das ganze Hauptmenü) ---------- */
 .figur {
-  position: absolute; bottom: 0; right: var(--rechts); height: var(--hoehe); width: auto;
+  z-index: 4; bottom: 0; right: 6vw; height: 97vh; width: auto; pointer-events: none;
   transform-origin: 50% 100%;
-  filter: drop-shadow(16px 10px 0 var(--dunkel));
-  opacity: 0; transform: translateX(14vw) skewX(-10deg) rotate(var(--dreh)) scale(1.04);
-  transition: transform .42s var(--federn), opacity .12s linear;
+  filter: drop-shadow(18px 12px 0 var(--dunkel));
+  animation: figurRein .6s var(--federn) both;
 }
-.figur.aktiv { opacity: 1; transform: rotate(var(--dreh)); }
-.figur.raus {
-  opacity: 0; transform: translateX(-12vw) skewX(12deg) rotate(var(--dreh)) scale(.96);
-  transition: transform .22s var(--zack), opacity .18s linear;
+@keyframes figurRein { from { transform: translateX(16vw) skewX(-10deg); opacity: 0; } }
+/* kleiner Hüpfer bei jedem Wechsel im Menü */
+.figur.hops { animation: hops .32s var(--federn); }
+@keyframes hops {
+  0%   { transform: none; }
+  40%  { transform: translateY(-1.6vh) rotate(-1.2deg) scale(1.015); }
+  100% { transform: none; }
 }
 
-/* Maschendrahtzaun über der Figur: Farbe folgt dem Menüpunkt */
+/* ---------- Collage: Sterne, Buchstaben-Schnipsel, Formen ---------- */
+.collage { inset: 0; z-index: 3; pointer-events: none; }
+.collage > * { position: absolute; left: var(--x); top: var(--y); transform: rotate(var(--r, 0deg)); }
+.collage .schweben { animation: schweben var(--d, 7s) ease-in-out infinite alternate; animation-delay: var(--v, 0s); }
+@keyframes schweben {
+  from { transform: rotate(var(--r, 0deg)) translateY(0); }
+  to   { transform: rotate(calc(var(--r, 0deg) + 3deg)) translateY(-1.4vh); }
+}
+.collage.ruck > * { animation: ruck .35s var(--federn) both; animation-delay: var(--s, 0s); }
+@keyframes ruck {
+  0%   { transform: rotate(var(--r, 0deg)) scale(1); }
+  45%  { transform: rotate(calc(var(--r, 0deg) - 6deg)) scale(1.12); }
+  100% { transform: rotate(var(--r, 0deg)) scale(1); }
+}
+/* Strahlenkranz (gezackter Stern) mit schwarzer Kontur */
+.kranz { width: var(--g); aspect-ratio: 1; background: var(--schwarz); }
+.kranz::after { content: ""; position: absolute; inset: 3.5%; background: var(--f, var(--weiss)); }
+.kranz, .kranz::after {
+  clip-path: polygon(50% 0, 56% 30%, 75% 7%, 66% 35%, 93% 25%, 72% 45%, 100% 50%, 72% 56%, 93% 75%, 66% 66%, 75% 93%, 56% 71%, 50% 100%, 44% 71%, 25% 93%, 34% 66%, 7% 75%, 28% 56%, 0 50%, 28% 45%, 7% 25%, 34% 35%, 25% 7%, 44% 30%);
+}
+.kranz.dreht { animation: drehen var(--d, 60s) linear infinite; }
+@keyframes drehen { from { transform: rotate(var(--r, 0deg)); } to { transform: rotate(calc(var(--r, 0deg) + 360deg)); } }
+/* fünfzackiger Stern */
+.stern5 { width: var(--g); aspect-ratio: 1; background: var(--schwarz); }
+.stern5::after { content: ""; position: absolute; inset: 12%; background: var(--f, var(--weiss)); }
+.stern5, .stern5::after { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.stern5.funkelt { animation: funkeln var(--d, 2.4s) ease-in-out infinite; animation-delay: var(--v, 0s); }
+@keyframes funkeln {
+  0%, 100% { transform: rotate(var(--r, 0deg)) scale(1); }
+  50%      { transform: rotate(calc(var(--r, 0deg) + 20deg)) scale(.7); }
+}
+/* Rasterkreis */
+.raster { width: var(--g); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, var(--schwarz) 32%, transparent 36%) 0 0 / 14px 14px; opacity: .75; }
+/* Bänder */
+.band { width: var(--b); height: var(--h); border: 4px solid var(--schwarz); }
+.band.streifen { background: repeating-linear-gradient(90deg, var(--schwarz) 0 22px, var(--weiss) 22px 44px); }
+.band.schach { background: conic-gradient(var(--schwarz) 25%, var(--weiss) 0 50%, var(--schwarz) 0 75%, var(--weiss) 0) 0 0 / 30px 30px; }
+.band.farbe { background: var(--hell); }
+/* Splitter */
+.splitter { width: var(--g); aspect-ratio: 1; background: var(--f, var(--weiss)); clip-path: polygon(0 0, 100% 30%, 20% 100%); }
+/* Zeitungsbuchstaben-Schnipsel */
+.schnipsel { white-space: nowrap; padding: .15em .3em; background: var(--weiss); border: 3px solid var(--schwarz);
+  box-shadow: 6px 6px 0 var(--schwarz); font-size: var(--g); line-height: 1; }
+.schnipsel.dunkel { background: var(--schwarz); border-color: var(--weiss); box-shadow: 6px 6px 0 var(--weiss); }
+.buchstabe { display: inline-block; padding: 0 .08em; margin: 0 .02em; line-height: 1.1; }
+
+/* Maschendrahtzaun hinter der Figur: Farbe folgt dem Menüpunkt */
 .zaun {
-  inset: -10%; z-index: 4; pointer-events: none;
-  background: var(--hell); opacity: .62;
+  inset: -10%; z-index: 2; pointer-events: none;
+  background: var(--hell); opacity: .35;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg stroke='%23000' stroke-width='5' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='50' cy='50' r='6'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='100' cy='0' r='6'/%3E%3Ccircle cx='0' cy='100' r='6'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100px 100px;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg stroke='%23000' stroke-width='5' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='50' cy='50' r='6'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='100' cy='0' r='6'/%3E%3Ccircle cx='0' cy='100' r='6'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100px 100px;
   transform: rotate(-6deg) scaleY(1.35);
@@ -220,7 +268,8 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   .menue button { font-size: clamp(24px, 7.5vw, 38px); }
   .stern, .info, .tasten { display: none; }
   .riesenwort { top: 30%; left: 8vw; font-size: 34vw; }
-  .figur { height: calc(var(--hoehe) * .6); right: 0; bottom: 38vh; }
+  .figur { height: 58vh; right: -4vw; bottom: 36vh; }
+  .collage { transform: scale(.8); transform-origin: 100% 0; }
   .kopf { top: 3vh; }
 }
 

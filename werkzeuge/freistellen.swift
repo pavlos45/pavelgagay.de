@@ -41,7 +41,7 @@ CVPixelBufferUnlockBaseAddress(maske, .readOnly)
 let groesste = ergebnis.allInstances.max { anzahl[$0] < anzahl[$1] }!
 
 let puffer = try ergebnis.generateMaskedImage(
-    ofInstances: IndexSet(integer: groesste), from: handler, croppedToInstancesExtent: true)
+    ofInstances: IndexSet(integer: groesste), from: handler, croppedToInstancesExtent: false)  // volle Fotogröße: Prozentangaben beziehen sich aufs Originalfoto
 let freigestellt = CIImage(cvPixelBuffer: puffer)
 try CIContext().writePNGRepresentation(
     of: freigestellt, to: ausgabe, format: .RGBA8,
