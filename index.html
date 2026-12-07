@@ -20,7 +20,7 @@
   <div class="zaun" aria-hidden="true"></div>
   <div class="collage" aria-hidden="true"></div>
 
-  <img class="figur" src="img/pop/kontakt.png" alt="" aria-hidden="true">
+  <img class="figur" src="img/figuren/kontakt.png" alt="" aria-hidden="true">
 
   <div class="blitz" aria-hidden="true"></div>
 
@@ -51,47 +51,175 @@
 
 <div class="uebergang" aria-hidden="true"></div>
 
-<!-- Inhaltsseiten: Platzhalter, der echte Inhalt kommt in Schritt 5 -->
+<!-- ================= Inhaltsseiten ================= -->
+
+<!-- Über mich -->
 <section class="panel" id="panel-ueber-mich" aria-labelledby="t-ueber-mich" hidden>
+  <img class="panel-figur" src="img/figuren/kontakt.png" alt="Pavel Gagay als Persona-Figur beim Erklären">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
     <h2 id="t-ueber-mich">Über mich</h2>
-    <p>Hier stellst du dich vor: wer du bist, was dich antreibt, was du suchst.</p>
-    <p class="platzhalter">Inhalt folgt</p>
+    <p class="lead">Zwischen Technik und Wirtschaft – und mit dem Lötkolben in der Hand.</p>
+    <p>Ich studiere Wirtschaftsingenieurwesen an der TU Berlin mit Vertiefung in Informations- und Kommunikationssystemen.
+      Mich reizt die Schnittstelle: Abläufe verstehen, sie verbessern und so festhalten, dass andere sie nachmachen können.
+      Abseits der Uni baue und löte ich FPV-Drohnen und Messgeräte, schreibe kleine iOS-Apps und gebe Mathe-Nachhilfe.</p>
+
+    <h3>Steckbrief</h3>
+    <dl class="steckbrief">
+      <dt>Studium</dt><dd>B.Sc. Wirtschaftsingenieurwesen, TU Berlin <small>(Abschluss erwartet 04/2027)</small></dd>
+      <dt>Vertiefung</dt><dd>Informations- und Kommunikationssysteme</dd>
+      <dt>Ort</dt><dd>Berlin</dd>
+      <dt>Sprachen</dt><dd>Deutsch, Russisch, Englisch (C1)</dd>
+      <dt>Eigenschaften</dt><dd class="tags"><span>Anpassungsfähig</span><span>Lernbereit</span></dd>
+      <dt>Freizeit</dt><dd class="tags"><span>Sauna</span><span>Radsport</span><span>Kartenzauberei</span><span>Katzenmensch</span></dd>
+    </dl>
   </div>
 </section>
+
+<!-- Projekte -->
 <section class="panel" id="panel-projekte" aria-labelledby="t-projekte" hidden>
+  <img class="panel-figur" src="img/figuren/projekte.png" alt="Pavel Gagay als Persona-Figur beim Schreiben an der Tafel">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
     <h2 id="t-projekte">Projekte</h2>
-    <p>Ausgewählte Arbeiten als Karten mit Bild und Kurztext.</p>
-    <p class="platzhalter">Inhalt folgt</p>
+    <div class="projekte">
+      <article class="projekt">
+        <span class="nr">01</span>
+        <h3>Innovationswerkstatt <small>TU Berlin · 2026</small></h3>
+        <p>Vier Wochen Intensivseminar: Wie gewinnt ein Premium-Automobilhersteller jüngere, auch preissensitive Zielgruppen?
+          Im Team haben wir Markt und Wettbewerb analysiert, Personas entwickelt und Angebots- und Kommunikationskonzepte
+          entlang der Customer Journey dem Projektpartner präsentiert.</p>
+        <p class="tags"><span>Marktforschung</span><span>Personas</span><span>Customer Journey</span><span>Präsentation</span></p>
+      </article>
+      <article class="projekt">
+        <span class="nr">02</span>
+        <h3>Montage standardisieren <small>Inline Hydraulik · 2026</small></h3>
+        <p>Im Praktikum Montagevarianten per Nutzwertanalyse bewertet, Montageanleitungen überarbeitet, Montagevideos
+          produziert und Prüf-Checklisten für die Qualitätssicherung entwickelt.</p>
+        <p class="tags"><span>Nutzwertanalyse</span><span>Video</span><span>Dokumentation</span><span>Qualitätssicherung</span></p>
+      </article>
+      <article class="projekt">
+        <span class="nr">03</span>
+        <h3>FPV-Drohnen <small>Eigenbau</small></h3>
+        <p>Drohnen selbst aufgebaut und gelötet, Firmware eingerichtet. Geflogen wird mit EU-Drohnenführerschein A1/A3.</p>
+        <p class="tags"><span>Löten</span><span>Betaflight</span><span>ExpressLRS</span></p>
+      </article>
+      <article class="projekt">
+        <span class="nr">04</span>
+        <h3>Luftqualitäts-Messgerät <small>Eigenbau</small></h3>
+        <p>Ein Messgerät für die Luftqualität eigenständig gebaut und gelötet.</p>
+        <p class="tags"><span>Elektronik</span><span>Löten</span></p>
+      </article>
+      <article class="projekt">
+        <span class="nr">05</span>
+        <h3>Heimnetz <small>Eigenprojekt</small></h3>
+        <p>Netzwerk mit Werbeblocker, VPN-Zugang und Fernzugriff selbst eingerichtet und betreut.</p>
+        <p class="tags"><span>Pi-hole</span><span>VPN</span><span>SSH</span></p>
+      </article>
+      <article class="projekt">
+        <span class="nr">06</span>
+        <h3>iOS-Apps <small>Eigenprojekt</small></h3>
+        <p>Eigene Apps für iPhone entwickelt.</p>
+        <p class="tags"><span>Swift</span><span>iOS</span></p>
+      </article>
+    </div>
   </div>
 </section>
+
+<!-- Skills -->
 <section class="panel" id="panel-skills" aria-labelledby="t-skills" hidden>
+  <img class="panel-figur" src="img/figuren/skills.png" alt="Pavel Gagay als Persona-Figur, Porträt im Profil">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
     <h2 id="t-skills">Skills</h2>
-    <p>Deine Fähigkeiten als Statuswerte.</p>
-    <p class="platzhalter">Inhalt folgt</p>
+    <!-- Werte von 1 bis 5: einfach die Zahl bei data-wert ändern -->
+    <ul class="werte">
+      <li data-wert="4"><span>Computer &amp; Software <small>verschiedene Betriebssysteme</small></span></li>
+      <li data-wert="4"><span>Excel &amp; PowerPoint</span></li>
+      <li data-wert="4"><span>Elektronik &amp; Löten</span></li>
+      <li data-wert="3"><span>Python <small>inkl. MicroPython</small></span></li>
+      <li data-wert="3"><span>Java</span></li>
+      <li data-wert="3"><span>Swift <small>iOS-Apps</small></span></li>
+      <li data-wert="2"><span>C</span></li>
+      <li data-wert="3"><span>Netzwerk <small>Pi-hole, VPN, SSH</small></span></li>
+      <li data-wert="3"><span>Prozessanalyse &amp; Zeiterfassung</span></li>
+    </ul>
+
+    <h3>Sprachen</h3>
+    <dl class="steckbrief">
+      <dt>Deutsch</dt><dd>Muttersprache</dd>
+      <dt>Russisch</dt><dd>Muttersprache</dd>
+      <dt>Englisch</dt><dd>C1 <small>(Leistungskurs Abitur)</small></dd>
+    </dl>
+
+    <h3>Zertifikate</h3>
+    <ul class="zertifikate">
+      <li><b>Artificial Intelligence Fundamentals</b> IBM SkillsBuild · 12/2026
+        <a href="https://www.credly.com/badges/b6e6c84b-e344-47f9-b681-016cc07ebfaf" target="_blank" rel="noopener">prüfen ↗</a></li>
+      <li><b>CS Essentials: Datenstrukturen</b> openHPI · 12/2026
+        <a href="https://open.hpi.de/verify/xirig-byziz-pazog-byrof-vedun" target="_blank" rel="noopener">prüfen ↗</a></li>
+      <li><b>Schmutzige Daten</b> openHPI · 12/2026
+        <a href="https://open.hpi.de/verify/xikih-pytiv-femuk-rodus-banum" target="_blank" rel="noopener">prüfen ↗</a></li>
+      <li><b>Innovationswerkstatt</b> TU Berlin, Fachgebiet Marketing · 2026</li>
+      <li><b>EU-Drohnenführerschein A1/A3</b> EASA · gültig bis 01/2031</li>
+      <li><b>Führerschein Klasse B</b></li>
+    </ul>
   </div>
 </section>
+
+<!-- Lebenslauf -->
 <section class="panel" id="panel-lebenslauf" aria-labelledby="t-lebenslauf" hidden>
+  <img class="panel-figur" src="img/figuren/lebenslauf.png" alt="Pavel Gagay als Persona-Figur, Porträt mit Brille">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
     <h2 id="t-lebenslauf">Lebenslauf</h2>
-    <p>Stationen als Zeitleiste, dazu der Lebenslauf als PDF.</p>
-    <p class="platzhalter">Inhalt folgt</p>
+    <ol class="zeitleiste">
+      <li>
+        <time>08/2026 – 09/2026</time>
+        <h3>Innovationswerkstatt <small>TU Berlin, Fachgebiet Marketing</small></h3>
+        <p>Intensivseminar mit Praxisprojekt für einen Premium-Automobilhersteller.</p>
+      </li>
+      <li>
+        <time>03/2026 – 05/2026</time>
+        <h3>Praktikant Prozessoptimierung &amp; Montage <small>Inline Hydraulik GmbH, Berlin</small></h3>
+        <ul>
+          <li>Montagevarianten mit Nutzwertanalysen bewertet</li>
+          <li>Montageanleitungen und -videos zur Standardisierung erstellt</li>
+          <li>Fehlersuche an Sensoren und Steuerungen, Prüf-Checklisten entwickelt</li>
+          <li>Elektromechanische Baugruppen montiert, verdrahtet und geprüft</li>
+        </ul>
+      </li>
+      <li>
+        <time>06/2025 – heute</time>
+        <h3>Nachhilfelehrer Mathematik <small>Privatunterricht, Berlin</small></h3>
+        <p>Individuelle Förderung und strukturierte Klausurvorbereitung.</p>
+      </li>
+      <li>
+        <time>10/2023 – 04/2027 <small>(erwartet)</small></time>
+        <h3>B.Sc. Wirtschaftsingenieurwesen <small>Technische Universität Berlin</small></h3>
+        <p>Vertiefung: Informations- und Kommunikationssysteme.</p>
+      </li>
+    </ol>
+    <a class="knopf" href="dokumente/Pavel_Gagay_Lebenslauf.pdf" download>Lebenslauf als PDF ↓</a>
   </div>
 </section>
+
+<!-- Kontakt -->
 <section class="panel" id="panel-kontakt" aria-labelledby="t-kontakt" hidden>
+  <img class="panel-figur" src="img/figuren/kontakt.png" alt="Pavel Gagay als Persona-Figur beim Erklären">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
     <h2 id="t-kontakt">Kontakt</h2>
-    <p>E-Mail, LinkedIn, GitHub.</p>
-    <p class="platzhalter">Inhalt folgt</p>
+    <p class="lead">Interesse geweckt? Ich freue mich über deine Nachricht.</p>
+    <p class="knoepfe">
+      <a class="knopf" href="mailto:gagay@campus.tu-berlin.de">gagay@campus.tu-berlin.de ✉</a>
+      <a class="knopf hell" href="dokumente/Pavel_Gagay_Lebenslauf.pdf" download>Lebenslauf als PDF ↓</a>
+    </p>
+    <p class="rechtlich"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
   </div>
 </section>
+
+<p class="fusszeile"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 
 <script src="js/menue.js"></script>
 </body>

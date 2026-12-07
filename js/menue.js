@@ -84,7 +84,8 @@
 
     const zeigen = () => {
       panel.hidden = false;
-      panel.querySelector('.zurueck').focus();
+      panel.scrollTop = 0;
+      panel.querySelector('.zurueck').focus({ preventScroll: true });
     };
     if (wenigBewegung) { zeigen(); return; }
 
@@ -189,6 +190,24 @@
       }
     }
     collage.append(el);
+  });
+
+  // ---------- Statusbalken für die Skills (Wert 1–5 aus data-wert) ----------
+  document.querySelectorAll('.werte li').forEach((li, zeile) => {
+    const wert = Math.max(0, Math.min(5, Number(li.dataset.wert) || 0));
+    const balken = document.createElement('span');
+    balken.className = 'balken';
+    balken.setAttribute('role', 'img');
+    balken.setAttribute('aria-label', `${wert} von 5`);
+    for (let i = 0; i < 5; i++) {
+      const stueck = document.createElement('i');
+      if (i < wert) {
+        stueck.className = 'voll';
+        stueck.style.animationDelay = (0.45 + zeile * 0.06 + i * 0.07).toFixed(2) + 's';
+      }
+      balken.append(stueck);
+    }
+    li.append(balken);
   });
 
   waehle('ueber-mich', true);

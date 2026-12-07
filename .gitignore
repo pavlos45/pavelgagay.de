@@ -2,6 +2,7 @@
 Bilder/
 # kompiliertes Hilfsprogramm
 werkzeuge/.freistellen-bin
+werkzeuge/.vektorisieren-bin
 .DS_Store
 .claude/
 # Rohinhalte und private Daten (Adresse etc.) bleiben lokal

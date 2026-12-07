@@ -239,24 +239,115 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 
 /* ---------- Inhaltsseiten ---------- */
 .panel {
-  position: fixed; inset: 0; z-index: 10; overflow: auto;
-  display: grid; place-items: center; padding: 6vh 4vw;
+  position: fixed; inset: 0; z-index: 10; overflow-y: auto; overflow-x: hidden;
+  display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: 2vw; align-items: start;
+  padding: 0 4vw 0 2vw;
   background:
     radial-gradient(circle, var(--dunkel) 2.5px, transparent 3px) 0 0 / 15px 15px,
+    repeating-linear-gradient(115deg, transparent 0 120px, rgba(255,255,255,.07) 120px 220px),
     var(--farbe);
 }
 .panel[hidden] { display: none; }
+/* Figur links, bleibt beim Scrollen stehen */
+.panel-figur {
+  position: sticky; top: 0; height: 100vh; width: 100%; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(18px 12px 0 var(--dunkel));
+  animation: panelFigur .55s var(--federn) .1s both;
+}
+@keyframes panelFigur { from { transform: translateX(-30vw) rotate(-6deg); opacity: 0; } }
+
 .karte {
-  position: relative; width: min(900px, 100%); padding: 48px 6% 56px; background: var(--schwarz);
-  clip-path: polygon(0 2%, 98% 0, 100% 95%, 96% 100%, 2% 98%);
+  position: relative; margin: 6vh 0 8vh; padding: 40px 6% 56px; background: var(--schwarz);
+  clip-path: polygon(0 12px, 98% 0, 100% calc(100% - 40px), 96% 100%, 2% calc(100% - 12px));
   animation: karteRein .45s var(--federn);
 }
 @keyframes karteRein { from { transform: translateX(40vw) skewX(-14deg); opacity: 0; } }
-.karte h2 { font-family: var(--titel); font-weight: 400; font-size: clamp(48px, 8vw, 120px); line-height: .95;
-  color: var(--hell); transform: rotate(-3deg); margin: 18px 0 20px; }
-.karte p { font-size: 18px; line-height: 1.6; max-width: 60ch; }
-.platzhalter { margin-top: 24px; display: inline-block; font-family: var(--schmal); font-size: 22px !important;
-  color: var(--schwarz); background: var(--hell); padding: 2px 14px; transform: skewX(-12deg); }
+/* Inhalt erscheint nacheinander */
+.karte > * { animation: zeileRein .4s var(--federn) both; }
+.karte > :nth-child(2) { animation-delay: .12s } .karte > :nth-child(3) { animation-delay: .18s }
+.karte > :nth-child(4) { animation-delay: .24s } .karte > :nth-child(5) { animation-delay: .3s }
+.karte > :nth-child(6) { animation-delay: .36s } .karte > :nth-child(n+7) { animation-delay: .42s }
+@keyframes zeileRein { from { transform: translateX(6vw); opacity: 0; } }
+
+.karte h2 { font-family: var(--titel); font-weight: 400; font-size: clamp(48px, 7vw, 110px); line-height: .95;
+  color: var(--hell); transform: rotate(-3deg); margin: 18px 0 22px; text-shadow: 5px 5px 0 var(--dunkel); }
+.karte h3 { font-family: var(--titel); font-weight: 400; font-size: clamp(24px, 2.4vw, 36px); line-height: 1.1;
+  margin: 34px 0 14px; color: var(--weiss); }
+.karte h3 small { display: block; font-family: var(--schmal); font-size: .62em; letter-spacing: 1px; color: var(--hell); }
+.karte p, .karte li, .karte dd { font-size: 17px; line-height: 1.6; }
+.karte p { max-width: 62ch; }
+.karte p + p { margin-top: 12px; }
+.karte small { opacity: .75; }
+.lead { font-family: var(--titel); font-size: clamp(22px, 2.3vw, 34px) !important; line-height: 1.2 !important;
+  margin-bottom: 16px; display: inline; background: linear-gradient(transparent 62%, var(--farbe) 62%); }
+.lead + p { margin-top: 18px; }
+
+/* Steckbrief: Begriff links, Wert rechts */
+.steckbrief { display: grid; grid-template-columns: max-content 1fr; gap: 10px 22px; }
+.steckbrief dt { font-family: var(--schmal); font-size: 20px; letter-spacing: 1px; color: var(--hell); padding-top: 2px; }
+.steckbrief dd { border-bottom: 2px dashed #333; padding-bottom: 8px; }
+
+/* schräge Etiketten */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags span { font-family: var(--schmal); font-size: 17px; letter-spacing: 1px; padding: 1px 12px;
+  background: var(--weiss); color: var(--schwarz); transform: skewX(-12deg) rotate(-1deg); }
+.tags span:nth-child(even) { background: var(--hell); transform: skewX(-12deg) rotate(1.5deg); }
+
+/* Projekte als Karten */
+.projekte { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; margin-top: 10px; }
+.projekt { position: relative; padding: 22px 22px 20px; background: #1b1b1b; border: 3px solid var(--weiss);
+  box-shadow: 7px 7px 0 var(--farbe); transform: rotate(var(--k, -.8deg));
+  transition: transform .2s var(--federn), box-shadow .2s; }
+.projekt:nth-child(even) { --k: .8deg; }
+.projekt:hover { transform: rotate(0) translateY(-6px) scale(1.02); box-shadow: 12px 12px 0 var(--hell); }
+.projekt .nr { position: absolute; top: -18px; right: 14px; font-family: var(--titel); font-size: 34px;
+  color: var(--schwarz); background: var(--hell); padding: 0 10px; transform: skewX(-12deg) rotate(4deg); }
+.projekt h3 { margin-top: 4px; }
+.projekt p { font-size: 15.5px; }
+.projekt .tags { margin-top: 14px; }
+.projekt .tags span { font-size: 15px; }
+
+/* Statuswerte (Skills) */
+.werte { list-style: none; display: grid; gap: 12px; }
+.werte li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.werte li > span { font-family: var(--titel); font-size: 21px; }
+.werte li > span small { display: block; font-family: var(--text); font-size: 13px; }
+.balken { display: flex; gap: 5px; }
+.balken i { width: clamp(22px, 2.6vw, 38px); height: 22px; background: #2a2a2a; transform: skewX(-18deg); }
+.balken i.voll { background: var(--hell); box-shadow: 3px 3px 0 var(--farbe); animation: fuellen .3s var(--federn) both; }
+@keyframes fuellen { from { transform: skewX(-18deg) scaleY(0); } }
+
+/* Zertifikate */
+.zertifikate { list-style: none; display: grid; gap: 10px; }
+.zertifikate li { padding: 10px 14px; background: #1b1b1b; border-left: 6px solid var(--hell); }
+.zertifikate b { display: block; font-family: var(--titel); font-weight: 400; font-size: 19px; }
+.zertifikate a { color: var(--hell); margin-left: 8px; font-family: var(--schmal); font-size: 17px; letter-spacing: 1px; }
+
+/* Zeitleiste */
+.zeitleiste { list-style: none; position: relative; padding-left: 38px; margin-bottom: 30px; }
+.zeitleiste::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 5px; background: var(--hell);
+  transform: skewX(-4deg); }
+.zeitleiste > li { position: relative; padding-bottom: 26px; }
+.zeitleiste > li::before { content: ""; position: absolute; left: -38px; top: 2px; width: 28px; height: 28px; background: var(--hell);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.zeitleiste time { font-family: var(--schmal); font-size: 20px; letter-spacing: 1px; color: var(--schwarz);
+  background: var(--weiss); padding: 0 10px; display: inline-block; transform: skewX(-12deg); }
+.zeitleiste h3 { margin: 10px 0 6px; }
+.zeitleiste ul { padding-left: 18px; }
+
+/* Knöpfe */
+.knoepfe { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; max-width: none !important; }
+.knopf { display: inline-block; font-family: var(--titel); font-size: clamp(18px, 1.8vw, 26px); text-decoration: none;
+  color: var(--schwarz); background: var(--hell); padding: 8px 22px; transform: skewX(-12deg);
+  box-shadow: 6px 6px 0 var(--weiss); transition: transform .15s var(--federn), box-shadow .15s; }
+.knopf.hell { background: var(--weiss); box-shadow: 6px 6px 0 var(--hell); }
+.knopf:hover, .knopf:focus-visible { transform: skewX(-12deg) translate(-3px, -3px) scale(1.05); box-shadow: 10px 10px 0 var(--farbe); }
+.rechtlich { margin-top: 40px; font-family: var(--schmal); font-size: 18px !important; letter-spacing: 1px; }
+.rechtlich a, .fusszeile a { color: inherit; }
+
+/* Impressum-Link im Hauptmenü (muss von jeder Seite erreichbar sein) */
+.fusszeile { position: fixed; z-index: 6; left: 50%; bottom: 1vh; transform: translateX(-50%);
+  font-family: var(--schmal); font-size: 14px; letter-spacing: 1px; background: var(--schwarz); padding: 1px 10px; }
 .zurueck { font-family: var(--schmal); font-size: 22px; letter-spacing: 1px; padding: 4px 14px;
   background: var(--weiss); color: var(--schwarz); transform: skewX(-12deg); transition: transform .15s var(--federn), background .1s; }
 .zurueck small { font-size: .7em; opacity: .6; margin-left: 6px; }
@@ -271,6 +362,13 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   .figur { height: 58vh; right: -4vw; bottom: 36vh; }
   .collage { transform: scale(.8); transform-origin: 100% 0; }
   .kopf { top: 3vh; }
+  .fusszeile { left: auto; right: 3vw; top: 2vh; bottom: auto; transform: none; }
+  .panel { grid-template-columns: 1fr; padding: 0 4vw; gap: 0; }
+  .panel-figur { position: relative; height: 42vh; }
+  .karte { margin-top: -6vh; padding: 32px 6% 48px; }
+  .steckbrief { grid-template-columns: 1fr; gap: 2px; }
+  .steckbrief dd { margin-bottom: 8px; }
+  .werte li { grid-template-columns: 1fr; gap: 6px; }
 }
 
 /* ---------- Weniger Bewegung, wenn im System eingestellt ---------- */
@@ -278,3 +376,10 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .wisch, .blitz, .uebergang { display: none; }
 }
+
+/* ---------- Rechtsseiten (Impressum, Datenschutz) ---------- */
+.rechtsseite { overflow: auto; }
+.rechtsseite .panel { position: static; min-height: 100vh; }
+.rechtsseite .karte a { color: var(--hell); }
+.rechtsseite .karte .zurueck { display: inline-block; text-decoration: none; color: var(--schwarz); }
+.fehlt { font-family: var(--schmal); font-size: 20px; color: var(--schwarz); background: var(--hell); padding: 0 10px; }
