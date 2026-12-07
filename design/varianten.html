@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hauptmenü – drei Entwürfe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@400;700&family=Playfair+Display:ital,wght@1,900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rot: #e5191c;
+    --rot-dunkel: #8f0c0e;
+    --schwarz: #0b0b0b;
+    --weiss: #f7f4ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1c1c1c; color: var(--weiss); font-family: Inter, sans-serif; padding: 32px; }
+  header.seite { max-width: 1200px; margin: 0 auto 24px; }
+  header.seite h1 { font-family: "Bebas Neue", Impact, sans-serif; font-size: 40px; letter-spacing: 1px; }
+  header.seite p { opacity: .7; font-size: 15px; }
+  .variante { max-width: 1200px; margin: 0 auto 48px; }
+  .label { display: flex; gap: 12px; align-items: baseline; margin-bottom: 10px; }
+  .label b { font-family: Anton, Impact, "Arial Narrow Bold", sans-serif; font-size: 28px; background: var(--rot); color: var(--weiss); padding: 0 12px; transform: skewX(-12deg); display: inline-block; }
+  .label span { opacity: .75; }
+  .buehne { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 6px; }
+
+  /* Einflug-Animation, gemeinsam */
+  @keyframes rein { from { transform: translateX(-120%) var(--dreh, rotate(0)); opacity: 0; } }
+  @keyframes reinRechts { from { transform: translateX(120%); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* ============ A: Pause-Menü ============ */
+  .a { background: var(--schwarz); }
+  .a::before { /* roter Schnitt quer durchs Bild */
+    content: ""; position: absolute; inset: 0;
+    background: var(--rot);
+    clip-path: polygon(52% 0, 100% 0, 100% 100%, 30% 100%, 44% 58%, 38% 52%);
+  }
+  .a::after { /* Halbton-Raster */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle, rgba(0,0,0,.35) 2px, transparent 2.5px) 0 0 / 14px 14px;
+    -webkit-mask: linear-gradient(110deg, transparent 45%, #000 85%);
+    mask: linear-gradient(110deg, transparent 45%, #000 85%);
+  }
+  .a .name { position: absolute; left: 4%; top: 6%; z-index: 2; font-family: Anton, Impact, "Arial Narrow Bold", sans-serif; font-size: clamp(28px, 4.2vw, 56px); line-height: .9; transform: rotate(-6deg); }
+  .a .name span { display: inline-block; background: var(--weiss); color: var(--schwarz); padding: 2px 10px; margin-top: 6px; font-size: .45em; letter-spacing: 2px; transform: skewX(-14deg); }
+  .a ul { position: absolute; left: 6%; top: 32%; list-style: none; z-index: 2; width: 70%; }
+  .a li { --dreh: rotate(-7deg); transform: var(--dreh); animation: rein .5s cubic-bezier(.2,.9,.2,1.2) both; }
+  .a li:nth-child(1) { margin-left: 0;    animation-delay: .05s; }
+  .a li:nth-child(2) { margin-left: 5%;   animation-delay: .1s; }
+  .a li:nth-child(3) { margin-left: 10%;  animation-delay: .15s; }
+  .a li:nth-child(4) { margin-left: 15%;  animation-delay: .2s; }
+  .a li:nth-child(5) { margin-left: 20%;  animation-delay: .25s; }
+  .a button { position: relative; isolation: isolate; font-family: Anton, Impact, "Arial Narrow Bold", sans-serif; font-size: clamp(26px, 4.6vw, 64px); line-height: 1.12; color: var(--weiss); padding: 0 18px; transition: transform .15s; }
+  .a button::before, .a button::after { content: ""; position: absolute; inset: 6% -4%; z-index: -1; opacity: 0; transition: opacity .1s; }
+  .a button::after { background: var(--weiss); clip-path: polygon(3% 8%, 100% 0, 96% 90%, 0 100%); }
+  .a button::before { z-index: -2; background: var(--rot); clip-path: polygon(0 20%, 97% 4%, 100% 100%, 6% 92%); transform: translate(10px, 8px) rotate(3deg); }
+  .a button:hover, .a button:focus-visible, .a button.aktiv { color: var(--schwarz); transform: scale(1.12) translateX(14px); }
+  .a button:hover::before, .a button:hover::after,
+  .a button:focus-visible::before, .a button:focus-visible::after,
+  .a button.aktiv::before, .a button.aktiv::after { opacity: 1; }
+  .a .hinweis { position: absolute; right: 4%; bottom: 6%; z-index: 2; font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(16px, 2vw, 26px); background: var(--schwarz); padding: 4px 14px; transform: skewX(-14deg); }
+
+  /* ============ B: Erpresserbrief / Visitenkarte ============ */
+  .b { background: var(--rot); display: grid; place-items: center; }
+  .b::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle, rgba(0,0,0,.5) 2.5px, transparent 3px) 0 0 / 16px 16px;
+    -webkit-mask: radial-gradient(ellipse at 30% 40%, transparent 30%, #000 80%);
+    mask: radial-gradient(ellipse at 30% 40%, transparent 30%, #000 80%);
+  }
+  .b .stapel { position: relative; width: 52%; }
+  .b .schatten, .b .karte { clip-path: polygon(2% 4%, 98% 0, 100% 94%, 4% 100%, 0 52%); }
+  .b .schatten { position: absolute; inset: 0; background: var(--schwarz); transform: rotate(2deg) translate(18px, 16px); }
+  .b .karte { position: relative; padding: 5% 4% 6%; background: var(--weiss); color: var(--schwarz); transform: rotate(-3deg); }
+  .b .titel { font-size: clamp(22px, 3.4vw, 46px); margin-bottom: 4%; text-align: center; }
+  .b ul { list-style: none; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .b li { animation: rein .45s cubic-bezier(.2,.9,.2,1.2) both; }
+  .b li:nth-child(2) { animation-delay: .06s } .b li:nth-child(3) { animation-delay: .12s }
+  .b li:nth-child(4) { animation-delay: .18s } .b li:nth-child(5) { animation-delay: .24s }
+  .b button { font-size: clamp(14px, 1.9vw, 26px); transition: transform .15s; }
+  .b button:hover, .b button:focus-visible, .b button.aktiv { transform: scale(1.18) rotate(-2deg); }
+  .b button:hover .bs, .b button:focus-visible .bs, .b button.aktiv .bs { background: var(--schwarz) !important; color: var(--weiss) !important; }
+  .bs { display: inline-block; padding: 0 .12em; margin: 0 1px; line-height: 1.15; }
+  .b .stempel { position: absolute; right: 5%; bottom: 6%; font-family: "Special Elite"; color: var(--weiss); font-size: clamp(12px, 1.4vw, 18px); transform: rotate(-4deg); }
+
+  /* ============ C: Porträt + Leiste ============ */
+  .c { background: var(--schwarz); }
+  .c .links { position: absolute; inset: 0 48% 0 0; background: var(--rot); clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); overflow: hidden; }
+  .c .links::before { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle, var(--rot-dunkel) 3px, transparent 3.5px) 0 0 / 12px 12px; }
+  .c .stern { position: absolute; left: 6%; top: 6%; width: 80%; aspect-ratio: 1; background: var(--schwarz);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); opacity: .9; animation: drehen 40s linear infinite; }
+  @keyframes drehen { to { transform: rotate(360deg); } }
+  .c .portraet { position: absolute; left: 18%; bottom: 0; width: 46%; aspect-ratio: .78; }
+  .c .portraet::before { content: ""; position: absolute; left: 26%; top: 0; width: 48%; aspect-ratio: 1; border-radius: 50%; background: var(--weiss); }
+  .c .portraet::after { content: ""; position: absolute; left: 4%; bottom: 0; width: 92%; height: 52%; border-radius: 48% 48% 0 0; background: var(--weiss); }
+  .c .platz { position: absolute; left: 4%; bottom: 4%; z-index: 2; font-family: "Special Elite"; font-size: 13px; color: var(--weiss); background: var(--schwarz); padding: 2px 8px; }
+  .c .rechts { position: absolute; right: 4%; top: 10%; width: 50%; }
+  .c .name { font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(26px, 3.6vw, 52px); text-align: right; line-height: 1; margin-bottom: 4%; }
+  .c .name em { font-style: normal; color: var(--rot); }
+  .c ul { list-style: none; }
+  .c li { animation: reinRechts .45s cubic-bezier(.2,.9,.2,1.1) both; margin-bottom: 2.2%; }
+  .c li:nth-child(2) { animation-delay: .06s } .c li:nth-child(3) { animation-delay: .12s }
+  .c li:nth-child(4) { animation-delay: .18s } .c li:nth-child(5) { animation-delay: .24s }
+  .c button { width: 100%; display: flex; align-items: center; gap: 4%; padding: 1.4% 5%; background: var(--weiss); color: var(--schwarz);
+    transform: skewX(-18deg); font-family: Anton, Impact, "Arial Narrow Bold", sans-serif; font-size: clamp(18px, 2.6vw, 36px); transition: transform .15s, background .1s; }
+  .c button > * { transform: skewX(18deg); }
+  .c button small { font-family: "Bebas Neue", Impact, sans-serif; font-size: .6em; opacity: .6; }
+  .c button:hover, .c button:focus-visible, .c button.aktiv { background: var(--rot); color: var(--weiss); transform: skewX(-18deg) translateX(-8%); }
+  .c .beschreibung { margin-top: 3%; text-align: right; font-size: clamp(12px, 1.3vw, 17px); opacity: .85; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<header class="seite">
+  <h1>Hauptmenü – drei Entwürfe</h1>
+  <p>Fahr mit der Maus über die Menüpunkte oder klick hinein und nutze die Pfeiltasten. Das sind Skizzen mit Platzhaltern, kein fertiges Design.</p>
+</header>
+
+<section class="variante">
+  <div class="label"><b>A</b><span>„Pause-Menü“: dunkel, ein roter Schnitt, Menüpunkte fallen schräg die Treppe runter</span></div>
+  <div class="buehne a">
+    <div class="name">PAVEL<br>GAGAY<br><span>PORTFOLIO</span></div>
+    <ul class="menue">
+      <li><button>ÜBER MICH</button></li>
+      <li><button>PROJEKTE</button></li>
+      <li><button>SKILLS</button></li>
+      <li><button>LEBENSLAUF</button></li>
+      <li><button>KONTAKT</button></li>
+    </ul>
+    <div class="hinweis">↑↓ WÄHLEN · ENTER ÖFFNEN</div>
+  </div>
+</section>
+
+<section class="variante">
+  <div class="label"><b>B</b><span>„Visitenkarte“: knallrot, Titel und Menü als ausgeschnittene Zeitungsbuchstaben</span></div>
+  <div class="buehne b">
+    <div class="stapel">
+      <div class="schatten"></div>
+      <div class="karte">
+        <div class="titel erpresser">PAVEL GAGAY</div>
+        <ul class="menue">
+          <li><button class="erpresser">Über mich</button></li>
+          <li><button class="erpresser">Projekte</button></li>
+          <li><button class="erpresser">Skills</button></li>
+          <li><button class="erpresser">Lebenslauf</button></li>
+          <li><button class="erpresser">Kontakt</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="stempel">— wir stehlen dir die Aufmerksamkeit</div>
+  </div>
+</section>
+
+<section class="variante">
+  <div class="label"><b>C</b><span>„Porträt + Leiste“: links dein Foto im roten Raster, rechts schräge Balken mit kurzer Erklärung</span></div>
+  <div class="buehne c">
+    <div class="links"><div class="stern"></div><div class="portraet"></div></div>
+    <div class="platz">[ hier kommt dein Foto ]</div>
+    <div class="rechts">
+      <div class="name">PAVEL <em>GAGAY</em></div>
+      <ul class="menue">
+        <li><button data-text="Wer ich bin und was mich antreibt"><small>01</small><span>ÜBER MICH</span></button></li>
+        <li><button data-text="Ausgewählte Arbeiten mit Bildern"><small>02</small><span>PROJEKTE</span></button></li>
+        <li><button data-text="Was ich kann – als Statuswerte"><small>03</small><span>SKILLS</span></button></li>
+        <li><button data-text="Stationen als Zeitleiste + PDF"><small>04</small><span>LEBENSLAUF</span></button></li>
+        <li><button data-text="Schreib mir"><small>05</small><span>KONTAKT</span></button></li>
+      </ul>
+      <p class="beschreibung"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Zeitungsbuchstaben: jeder Buchstabe bekommt eine eigene Schrift, Farbe und Drehung
+  const schriften = ['Anton', 'Archivo Black', 'Playfair Display', 'Special Elite', 'Bebas Neue', 'Inter'];
+  const stile = [
+    ['#0b0b0b', '#f7f4ee'], ['#f7f4ee', '#0b0b0b'], ['#e5191c', '#f7f4ee'], ['#f7f4ee', '#e5191c'], ['#0b0b0b', '#e5191c']
+  ];
+  let saat = 7;
+  const zufall = () => (saat = (saat * 9301 + 49297) % 233280) / 233280;
+  document.querySelectorAll('.erpresser').forEach(el => {
+    const text = el.textContent;
+    el.textContent = '';
+    for (const z of text) {
+      const s = document.createElement('span');
+      if (z === ' ') { s.innerHTML = '&nbsp;'; s.style.width = '.4em'; s.style.display = 'inline-block'; el.append(s); continue; }
+      const [bg, fg] = stile[Math.floor(zufall() * stile.length)];
+      s.className = 'bs';
+      s.textContent = zufall() > .5 ? z.toUpperCase() : z;
+      s.style.fontFamily = schriften[Math.floor(zufall() * schriften.length)];
+      s.style.background = bg; s.style.color = fg;
+      s.style.transform = `rotate(${(zufall() * 14 - 7).toFixed(1)}deg) translateY(${(zufall() * 6 - 3).toFixed(1)}px)`;
+      el.append(s);
+    }
+    el.setAttribute('aria-label', text);
+  });
+
+  // Tastatur: Pfeiltasten bewegen den Fokus innerhalb eines Menüs
+  document.querySelectorAll('.menue').forEach(menue => {
+    const knoepfe = [...menue.querySelectorAll('button')];
+    const beschreibung = menue.parentElement.querySelector('.beschreibung');
+    const zeige = b => {
+      knoepfe.forEach(k => k.classList.toggle('aktiv', k === b));
+      if (beschreibung) beschreibung.textContent = b.dataset.text || '';
+    };
+    knoepfe.forEach((b, i) => {
+      b.addEventListener('mouseenter', () => zeige(b));
+      b.addEventListener('focus', () => zeige(b));
+      b.addEventListener('keydown', e => {
+        const schritt = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!schritt) return;
+        e.preventDefault();
+        knoepfe[(i + schritt + knoepfe.length) % knoepfe.length].focus();
+      });
+    });
+    zeige(knoepfe[0]);
+  });
+</script>
+</body>
+</html>

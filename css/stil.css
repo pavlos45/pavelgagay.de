@@ -1,0 +1,231 @@
+/* =========================================================
+   pavelgagay.de – Hauptmenü im Pop-Art-/Phantom-Stil
+   Farben pro Menüpunkt kommen aus js/menue.js (--farbe, --hell, --dunkel)
+   ========================================================= */
+:root {
+  --farbe: #e5191c;
+  --hell: #ff7b6b;
+  --dunkel: #5e0507;
+  --schwarz: #0b0b0b;
+  --weiss: #f7f4ee;
+  --grau: #8d8d8d;
+  --titel: Anton, Impact, "Arial Narrow Bold", sans-serif;
+  --schmal: "Bebas Neue", Impact, sans-serif;
+  --text: Inter, system-ui, sans-serif;
+  --federn: cubic-bezier(.2, 1.5, .4, 1);
+  --zack: cubic-bezier(.7, 0, .3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: var(--schwarz); color: var(--weiss); font-family: var(--text); overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
+
+/* ---------- Bühne und Ebenen ---------- */
+.buehne { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+.buehne > * { position: absolute; }
+
+.hintergrund {
+  inset: 0; z-index: 0;
+  background:
+    radial-gradient(circle, var(--dunkel) 2.5px, transparent 3px) 0 0 / 15px 15px,
+    repeating-linear-gradient(115deg, transparent 0 120px, rgba(255,255,255,.07) 120px 220px),
+    var(--farbe);
+}
+.hintergrund::after { /* Raster nur an den Rändern, Mitte bleibt ruhig */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 62% 45%, var(--farbe) 35%, transparent 75%);
+}
+
+.wisch { /* neue Farbe fegt schräg über den Hintergrund */
+  inset: 0; z-index: 1; background: var(--neu, var(--farbe));
+  clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); visibility: hidden;
+}
+.wisch.laeuft { visibility: visible; animation: wischen .28s var(--zack) forwards; }
+@keyframes wischen { to { clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%); } }
+
+.riesenwort {
+  z-index: 2; left: 26vw; top: 50%; white-space: nowrap;
+  font-family: var(--titel); font-size: 24vw; line-height: 1; letter-spacing: -.02em;
+  color: transparent; -webkit-text-stroke: 4px var(--dunkel); opacity: .55;
+  transform: translateY(-50%) rotate(-8deg);
+}
+.riesenwort.neu { animation: wortRein .45s var(--federn); }
+@keyframes wortRein { from { transform: translate(18vw, -50%) rotate(-8deg); opacity: 0; } }
+
+/* ---------- Figuren ---------- */
+.figuren { inset: 0; z-index: 3; pointer-events: none; }
+.figur {
+  position: absolute; bottom: 0; right: var(--rechts); height: var(--hoehe); width: auto;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(16px 10px 0 var(--dunkel));
+  opacity: 0; transform: translateX(14vw) skewX(-10deg) rotate(var(--dreh)) scale(1.04);
+  transition: transform .42s var(--federn), opacity .12s linear;
+}
+.figur.aktiv { opacity: 1; transform: rotate(var(--dreh)); }
+.figur.raus {
+  opacity: 0; transform: translateX(-12vw) skewX(12deg) rotate(var(--dreh)) scale(.96);
+  transition: transform .22s var(--zack), opacity .18s linear;
+}
+
+/* Maschendrahtzaun über der Figur: Farbe folgt dem Menüpunkt */
+.zaun {
+  inset: -10%; z-index: 4; pointer-events: none;
+  background: var(--hell); opacity: .62;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg stroke='%23000' stroke-width='5' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='50' cy='50' r='6'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='100' cy='0' r='6'/%3E%3Ccircle cx='0' cy='100' r='6'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100px 100px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg stroke='%23000' stroke-width='5' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='50' cy='50' r='6'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='100' cy='0' r='6'/%3E%3Ccircle cx='0' cy='100' r='6'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100px 100px;
+  transform: rotate(-6deg) scaleY(1.35);
+}
+
+.blitz { /* weißer Streifen huscht beim Wechsel durchs Bild */
+  z-index: 4; top: -20%; bottom: -20%; left: 0; width: 7vw;
+  background: var(--weiss); opacity: 0; transform: translateX(-20vw) skewX(-24deg);
+}
+.blitz.laeuft { animation: blitzen .3s var(--zack); }
+@keyframes blitzen {
+  0%   { opacity: .9; transform: translateX(-20vw) skewX(-24deg); }
+  100% { opacity: 0;  transform: translateX(120vw) skewX(-24deg); }
+}
+
+/* ---------- Name oben links ---------- */
+.kopf { z-index: 5; left: 3.5vw; top: 4vh; transform: rotate(-6deg); }
+.kopf h1 {
+  font-family: var(--titel); font-weight: 400; font-size: clamp(34px, 4.6vw, 72px); line-height: .88;
+  color: var(--weiss); text-shadow: 4px 4px 0 var(--schwarz), -2px -2px 0 var(--schwarz), 2px -2px 0 var(--schwarz), -2px 2px 0 var(--schwarz);
+}
+.etikett {
+  display: inline-block; margin-top: 8px; padding: 2px 12px;
+  background: var(--schwarz); color: var(--hell); font-family: var(--schmal); font-size: clamp(14px, 1.4vw, 22px);
+  letter-spacing: 3px; transform: skewX(-14deg);
+}
+
+/* ---------- Menü ---------- */
+.menue {
+  z-index: 5; left: 3vw; top: 25vh; width: min(34vw, 520px);
+  padding: 22px 34px 26px 34px; background: var(--schwarz);
+  clip-path: polygon(0 4%, 96% 0, 100% 86%, 92% 100%, 3% 96%);
+  transform: rotate(-3deg);
+}
+.menue ul { list-style: none; }
+.menue li + li { margin-top: 2px; }
+.menue button {
+  position: relative; isolation: isolate; display: flex; align-items: baseline; gap: 14px;
+  width: 100%; padding: 2px 10px; text-align: left;
+  font-family: var(--titel); font-size: clamp(28px, 3.3vw, 54px); line-height: 1.12; color: var(--grau);
+  transition: transform .18s var(--federn), color .1s;
+}
+.menue .nr { font-family: var(--schmal); font-size: .42em; color: #555; transition: color .1s; }
+/* Balken hinter dem gewählten Punkt */
+.menue button::before {
+  content: ""; position: absolute; z-index: -1; inset: 8% -6% 4% -4%;
+  background: var(--farbe);
+  clip-path: polygon(0 18%, 100% 0, 96% 100%, 2% 86%);
+  transform: scaleX(0); transform-origin: left; transition: transform .2s var(--zack);
+}
+/* kleiner Stern vor dem gewählten Punkt */
+.menue button::after {
+  content: ""; position: absolute; left: -22px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
+  background: var(--hell);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  transform: scale(0) rotate(-90deg); transition: transform .25s var(--federn);
+}
+.menue button.aktiv { color: var(--weiss); transform: translateX(18px) scale(1.06) rotate(-1.5deg); }
+.menue button.aktiv .nr { color: var(--hell); }
+.menue button.aktiv::before { transform: scaleX(1); }
+.menue button.aktiv::after { transform: scale(1) rotate(0); animation: drehStern 3s linear infinite .25s; }
+.menue button.aktiv .text { text-shadow: 3px 3px 0 var(--schwarz); }
+.menue button:not(.aktiv):hover { color: #c9c9c9; }
+@keyframes drehStern { from { transform: scale(1) rotate(0); } to { transform: scale(1) rotate(360deg); } }
+
+/* Auswahl bestätigt: Punkt springt, wackelt, Balken blitzt hell */
+.menue button.gewaehlt { animation: drueck .38s var(--federn); }
+.menue button.gewaehlt::before { background: var(--hell); }
+@keyframes drueck {
+  0%   { transform: translateX(18px) scale(1.06) rotate(-1.5deg); }
+  30%  { transform: translateX(34px) scale(1.3)  rotate(-5deg); }
+  55%  { transform: translateX(26px) scale(1.18) rotate(2deg); }
+  100% { transform: translateX(18px) scale(1.06) rotate(-1.5deg); }
+}
+
+/* ---------- Comic-Stern mit Titel ---------- */
+.stern {
+  z-index: 5; left: 5vw; bottom: 4vh; width: clamp(150px, 17vw, 270px); aspect-ratio: 1;
+  display: grid; place-items: center; background: var(--schwarz);
+  clip-path: polygon(50% 0, 58% 14%, 72% 4%, 74% 20%, 92% 16%, 86% 32%, 100% 40%, 88% 52%, 98% 66%, 82% 70%, 84% 88%, 68% 82%, 58% 100%, 48% 86%, 34% 98%, 30% 82%, 12% 88%, 16% 70%, 0 62%, 12% 50%, 2% 36%, 18% 30%, 14% 12%, 32% 16%, 38% 0);
+  transform: rotate(-10deg);
+}
+.stern-text {
+  font-family: var(--titel); font-size: clamp(26px, 3vw, 48px); line-height: .86; text-align: center;
+  color: var(--hell); transform: rotate(4deg) skewX(-6deg);
+}
+.stern.neu { animation: plopp .4s var(--federn); }
+@keyframes plopp {
+  0%   { transform: rotate(-40deg) scale(.2); }
+  70%  { transform: rotate(-4deg)  scale(1.12); }
+  100% { transform: rotate(-10deg) scale(1); }
+}
+
+/* ---------- Info unten rechts ---------- */
+.info { z-index: 5; right: 3vw; bottom: 9vh; text-align: right; transform: rotate(-4deg); }
+.frage { display: inline-block; font-family: var(--schmal); font-size: clamp(18px, 1.9vw, 30px); color: var(--hell);
+  background: var(--schwarz); padding: 0 12px; transform: skewX(-12deg); }
+.antwort { margin-top: 6px; padding: 4px 18px; background: var(--schwarz); border-bottom: 4px solid var(--weiss);
+  font-family: var(--titel); font-size: clamp(22px, 2.8vw, 46px); line-height: 1.1; }
+.info.neu { animation: infoRein .35s var(--federn); }
+@keyframes infoRein { from { transform: translateX(10vw) rotate(-4deg); opacity: 0; } }
+
+.tasten { z-index: 5; right: 3vw; bottom: 2.5vh; font-family: var(--schmal); font-size: 16px; letter-spacing: 1px;
+  background: var(--schwarz); padding: 3px 12px; transform: skewX(-12deg); }
+
+/* ---------- Übergang beim Öffnen ---------- */
+.uebergang {
+  position: fixed; z-index: 20; width: 200px; height: 200px; left: 0; top: 0; pointer-events: none;
+  background: var(--schwarz); visibility: hidden;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.uebergang.laeuft { visibility: visible; animation: sternAuf .5s var(--zack) forwards; }
+.uebergang.zu { visibility: visible; animation: sternZu .4s var(--zack) forwards; }
+@keyframes sternAuf { 0% { transform: scale(0) rotate(0); } 100% { transform: scale(22) rotate(160deg); } }
+@keyframes sternZu  { 0% { transform: scale(22) rotate(160deg); } 100% { transform: scale(0) rotate(0); } }
+
+/* ---------- Inhaltsseiten ---------- */
+.panel {
+  position: fixed; inset: 0; z-index: 10; overflow: auto;
+  display: grid; place-items: center; padding: 6vh 4vw;
+  background:
+    radial-gradient(circle, var(--dunkel) 2.5px, transparent 3px) 0 0 / 15px 15px,
+    var(--farbe);
+}
+.panel[hidden] { display: none; }
+.karte {
+  position: relative; width: min(900px, 100%); padding: 48px 6% 56px; background: var(--schwarz);
+  clip-path: polygon(0 2%, 98% 0, 100% 95%, 96% 100%, 2% 98%);
+  animation: karteRein .45s var(--federn);
+}
+@keyframes karteRein { from { transform: translateX(40vw) skewX(-14deg); opacity: 0; } }
+.karte h2 { font-family: var(--titel); font-weight: 400; font-size: clamp(48px, 8vw, 120px); line-height: .95;
+  color: var(--hell); transform: rotate(-3deg); margin: 18px 0 20px; }
+.karte p { font-size: 18px; line-height: 1.6; max-width: 60ch; }
+.platzhalter { margin-top: 24px; display: inline-block; font-family: var(--schmal); font-size: 22px !important;
+  color: var(--schwarz); background: var(--hell); padding: 2px 14px; transform: skewX(-12deg); }
+.zurueck { font-family: var(--schmal); font-size: 22px; letter-spacing: 1px; padding: 4px 14px;
+  background: var(--weiss); color: var(--schwarz); transform: skewX(-12deg); transition: transform .15s var(--federn), background .1s; }
+.zurueck small { font-size: .7em; opacity: .6; margin-left: 6px; }
+.zurueck:hover, .zurueck:focus-visible { background: var(--hell); transform: skewX(-12deg) translateX(-6px) scale(1.06); }
+
+/* ---------- Handy ---------- */
+@media (max-width: 800px) {
+  .menue { top: auto; bottom: 3vh; left: 4vw; width: 80vw; padding: 14px 22px 18px 30px; }
+  .menue button { font-size: clamp(24px, 7.5vw, 38px); }
+  .stern, .info, .tasten { display: none; }
+  .riesenwort { top: 30%; left: 8vw; font-size: 34vw; }
+  .figur { height: calc(var(--hoehe) * .6); right: 0; bottom: 38vh; }
+  .kopf { top: 3vh; }
+}
+
+/* ---------- Weniger Bewegung, wenn im System eingestellt ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .wisch, .blitz, .uebergang { display: none; }
+}

@@ -1,0 +1,6 @@
+# Originalfotos bleiben privat (zeigen teils andere Personen)
+Bilder/
+# kompiliertes Hilfsprogramm
+werkzeuge/.freistellen-bin
+.DS_Store
+.claude/

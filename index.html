@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavel Gagay – Portfolio</title>
+<meta name="description" content="Portfolio und Lebenslauf von Pavel Gagay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+
+<main class="buehne" id="buehne">
+  <div class="hintergrund" aria-hidden="true"></div>
+  <div class="wisch" aria-hidden="true"></div>
+  <div class="riesenwort" aria-hidden="true">ÜBER MICH</div>
+
+  <div class="figuren" aria-hidden="true">
+    <img class="figur" data-id="ueber-mich" src="img/pop/ueber-mich.png" alt=""
+         style="--rechts: 5vw; --hoehe: 94vh; --dreh: 0deg">
+    <img class="figur" data-id="projekte" src="img/pop/projekte.png" alt=""
+         style="--rechts: 16vw; --hoehe: 90vh; --dreh: -4deg">
+    <img class="figur" data-id="skills" src="img/pop/skills.png" alt=""
+         style="--rechts: -8vw; --hoehe: 78vh; --dreh: 4deg">
+    <img class="figur" data-id="lebenslauf" src="img/pop/lebenslauf.png" alt=""
+         style="--rechts: 10vw; --hoehe: 86vh; --dreh: 3deg">
+    <img class="figur" data-id="kontakt" src="img/pop/kontakt.png" alt=""
+         style="--rechts: 1vw; --hoehe: 98vh; --dreh: -2deg">
+  </div>
+
+  <div class="zaun" aria-hidden="true"></div>
+  <div class="blitz" aria-hidden="true"></div>
+
+  <header class="kopf">
+    <h1>PAVEL<br>GAGAY</h1>
+    <span class="etikett">PORTFOLIO</span>
+  </header>
+
+  <nav class="menue" aria-label="Hauptmenü">
+    <ul>
+      <li><button data-id="ueber-mich" aria-controls="panel-ueber-mich"><span class="nr">01</span><span class="text">Über mich</span></button></li>
+      <li><button data-id="projekte" aria-controls="panel-projekte"><span class="nr">02</span><span class="text">Projekte</span></button></li>
+      <li><button data-id="skills" aria-controls="panel-skills"><span class="nr">03</span><span class="text">Skills</span></button></li>
+      <li><button data-id="lebenslauf" aria-controls="panel-lebenslauf"><span class="nr">04</span><span class="text">Lebenslauf</span></button></li>
+      <li><button data-id="kontakt" aria-controls="panel-kontakt"><span class="nr">05</span><span class="text">Kontakt</span></button></li>
+    </ul>
+  </nav>
+
+  <div class="stern" aria-hidden="true"><span class="stern-text">ÜBER<br>MICH</span></div>
+
+  <div class="info" aria-live="polite">
+    <p class="frage">Wer ist das?</p>
+    <p class="antwort">Pavel Gagay</p>
+  </div>
+
+  <div class="tasten" aria-hidden="true">↑↓ WÄHLEN · ENTER ÖFFNEN · ESC ZURÜCK</div>
+</main>
+
+<div class="uebergang" aria-hidden="true"></div>
+
+<!-- Inhaltsseiten: Platzhalter, der echte Inhalt kommt in Schritt 5 -->
+<section class="panel" id="panel-ueber-mich" aria-labelledby="t-ueber-mich" hidden>
+  <div class="karte">
+    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
+    <h2 id="t-ueber-mich">Über mich</h2>
+    <p>Hier stellst du dich vor: wer du bist, was dich antreibt, was du suchst.</p>
+    <p class="platzhalter">Inhalt folgt</p>
+  </div>
+</section>
+<section class="panel" id="panel-projekte" aria-labelledby="t-projekte" hidden>
+  <div class="karte">
+    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
+    <h2 id="t-projekte">Projekte</h2>
+    <p>Ausgewählte Arbeiten als Karten mit Bild und Kurztext.</p>
+    <p class="platzhalter">Inhalt folgt</p>
+  </div>
+</section>
+<section class="panel" id="panel-skills" aria-labelledby="t-skills" hidden>
+  <div class="karte">
+    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
+    <h2 id="t-skills">Skills</h2>
+    <p>Deine Fähigkeiten als Statuswerte.</p>
+    <p class="platzhalter">Inhalt folgt</p>
+  </div>
+</section>
+<section class="panel" id="panel-lebenslauf" aria-labelledby="t-lebenslauf" hidden>
+  <div class="karte">
+    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
+    <h2 id="t-lebenslauf">Lebenslauf</h2>
+    <p>Stationen als Zeitleiste, dazu der Lebenslauf als PDF.</p>
+    <p class="platzhalter">Inhalt folgt</p>
+  </div>
+</section>
+<section class="panel" id="panel-kontakt" aria-labelledby="t-kontakt" hidden>
+  <div class="karte">
+    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
+    <h2 id="t-kontakt">Kontakt</h2>
+    <p>E-Mail, LinkedIn, GitHub.</p>
+    <p class="platzhalter">Inhalt folgt</p>
+  </div>
+</section>
+
+<script src="js/menue.js"></script>
+</body>
+</html>
