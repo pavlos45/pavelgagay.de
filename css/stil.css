@@ -166,18 +166,18 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 }
 .menue .nr, .menue .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* schwarzer, ausgefranster Papierschnipsel hinter jedem Wort */
-.menue .woerter { position: relative; display: inline-flex; align-items: center; padding: .04em .3em .08em .16em; white-space: nowrap; }
-.menue .woerter::before {
+.woerter { position: relative; display: inline-flex; align-items: center; padding: .04em .3em .08em .16em; white-space: nowrap; }
+.woerter::before {
   content: ""; position: absolute; z-index: -1; inset: -.06em -.04em; background: var(--schwarz);
   clip-path: polygon(0 14%, 7% 0, 38% 9%, 63% 0, 100% 6%, 97% 48%, 100% 92%, 71% 100%, 44% 91%, 12% 100%, 2% 70%);
 }
-.menue .bs {
+.bs {
   display: inline-block; color: #f5f3ee; margin: 0 -.015em;
   transform: translateY(var(--dy, 0)) rotate(var(--dr, 0deg)) scale(var(--ds, 1));
   text-shadow: .045em .045em 0 var(--schwarz);
   transition: color .1s, transform .2s var(--federn);
 }
-.menue .bs.kasten { background: #f5f3ee; color: var(--schwarz); padding: 0 .06em; text-shadow: none;
+.bs.kasten { background: #f5f3ee; color: var(--schwarz); padding: 0 .06em; text-shadow: none;
   box-shadow: .05em .05em 0 var(--schwarz); line-height: .95; }
 /* Balken in Rot und Türkis, nur beim gewählten Punkt */
 .menue button::before, .menue button::after {
@@ -271,8 +271,11 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 @keyframes panelFigur { from { transform: translateX(-30vw) rotate(-6deg); opacity: 0; } }
 
 .karte {
-  position: relative; margin: 6vh 0 8vh; padding: 40px 6% 56px; background: var(--schwarz);
-  clip-path: polygon(0 12px, 98% 0, 100% calc(100% - 40px), 96% 100%, 2% calc(100% - 12px));
+  position: relative; margin: 6vh 0 8vh; padding: 46px 6% 60px; background: var(--schwarz);
+  /* ausgerissener Papierrand wie die Menü-Schnipsel */
+  clip-path: polygon(0 18px, 4% 0, 22% 10px, 41% 0, 63% 12px, 82% 2px, 100% 14px, 98% 32%, 100% 58%, 97% 82%,
+    100% calc(100% - 20px), 84% 100%, 62% calc(100% - 10px), 40% 100%, 19% calc(100% - 14px), 2% 100%, 0 76%, 2% 44%);
+  transform: rotate(-.6deg);
   animation: karteRein .45s var(--federn);
 }
 @keyframes karteRein { from { transform: translateX(40vw) skewX(-14deg); opacity: 0; } }
@@ -282,60 +285,72 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 .karte > :nth-child(4) { animation-delay: .24s } .karte > :nth-child(5) { animation-delay: .3s }
 .karte > :nth-child(6) { animation-delay: .36s } .karte > :nth-child(n+7) { animation-delay: .42s }
 @keyframes zeileRein { from { transform: translateX(6vw); opacity: 0; } }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.karte h2 { font-family: var(--titel); font-weight: 400; font-size: clamp(48px, 7vw, 110px); line-height: .95;
-  color: var(--hell); transform: rotate(-3deg); margin: 18px 0 22px; text-shadow: 5px 5px 0 var(--dunkel); }
-.karte h3 { font-family: var(--titel); font-weight: 400; font-size: clamp(24px, 2.4vw, 36px); line-height: 1.1;
-  margin: 34px 0 14px; color: var(--weiss); }
-.karte h3 small { display: block; font-family: var(--schmal); font-size: .62em; letter-spacing: 1px; color: var(--hell); }
+/* Überschriften als Erpresserbrief: Schnipsel in Menüfarbe, rote und türkise Balken */
+.karte h2, .karte h3 { font-weight: 400; line-height: 1; color: var(--weiss); }
+.karte h2 { position: relative; isolation: isolate; display: block; width: fit-content;
+  font-size: clamp(52px, 7vw, 112px); margin: 18px 0 30px; transform: rotate(-4deg); }
+.karte h2 .woerter::before { background: var(--farbe); }
+.karte h2::before, .karte h2::after { content: ""; position: absolute; z-index: -2; }
+.karte h2::before { left: -5%; right: 14%; top: -14%; height: 30%; background: linear-gradient(#f5f3ee 0 38%, #e5191c 38%);
+  clip-path: polygon(0 40%, 100% 0, 94% 100%, 3% 100%); }
+.karte h2::after { left: 6%; right: -8%; bottom: -10%; height: 20%; background: #2ed3ff;
+  clip-path: polygon(2% 0, 100% 30%, 98% 100%, 0 70%); }
+.karte > h3 { font-size: clamp(30px, 3vw, 46px); margin: 46px 0 18px; transform: rotate(-2deg); width: fit-content; }
+.karte > h3:nth-of-type(even) { transform: rotate(1.5deg); }
+.karte h3 small { display: block; font-family: var(--schmal); font-size: .5em; letter-spacing: 1px; color: var(--hell); margin-top: 6px; }
 .karte p, .karte li, .karte dd { font-size: 17px; line-height: 1.6; }
 .karte p { max-width: 62ch; }
 .karte p + p { margin-top: 12px; }
 .karte small { opacity: .75; }
-.lead { font-family: var(--titel); font-size: clamp(22px, 2.3vw, 34px) !important; line-height: 1.2 !important;
-  margin-bottom: 16px; display: inline; background: linear-gradient(transparent 62%, var(--farbe) 62%); }
-.lead + p { margin-top: 18px; }
+.lead { font-family: "Alfa Slab One", var(--titel); font-size: clamp(20px, 2vw, 30px) !important; line-height: 1.35 !important;
+  margin-bottom: 16px; display: inline; padding: 0 .2em; background: #f5f3ee; color: var(--schwarz);
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; box-shadow: .15em .15em 0 var(--farbe); }
+.lead + p { margin-top: 22px; }
 
-/* Steckbrief: Begriff links, Wert rechts */
-.steckbrief { display: grid; grid-template-columns: max-content 1fr; gap: 10px 22px; }
-.steckbrief dt { font-family: var(--schmal); font-size: 20px; letter-spacing: 1px; color: var(--hell); padding-top: 2px; }
+/* Steckbrief: Begriff links als Schnipsel, Wert rechts */
+.steckbrief { display: grid; grid-template-columns: max-content 1fr; gap: 12px 22px; }
+.steckbrief dt { font-family: "Archivo Black", var(--titel); font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--schwarz); background: var(--hell); padding: 2px 10px; height: fit-content; transform: rotate(-2deg); }
+.steckbrief dt:nth-of-type(even) { background: #f5f3ee; transform: rotate(1.5deg); }
 .steckbrief dd { border-bottom: 2px dashed #333; padding-bottom: 8px; }
 
-/* schräge Etiketten */
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tags span { font-family: var(--schmal); font-size: 17px; letter-spacing: 1px; padding: 1px 12px;
-  background: var(--weiss); color: var(--schwarz); transform: skewX(-12deg) rotate(-1deg); }
-.tags span:nth-child(even) { background: var(--hell); transform: skewX(-12deg) rotate(1.5deg); }
+/* Etiketten: jede in anderer Schrift, wie ausgeschnitten */
+.tags { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.tags span { font-family: "Bebas Neue", var(--schmal); font-size: 18px; letter-spacing: 1px; padding: 1px 10px;
+  background: #f5f3ee; color: var(--schwarz); transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--schwarz); }
+.tags span:nth-child(3n+2) { font-family: "Alfa Slab One", serif; font-size: 14px; letter-spacing: 0; background: var(--hell); transform: rotate(2deg); }
+.tags span:nth-child(3n) { font-family: "Playfair Display", serif; font-weight: 900; font-size: 15px; letter-spacing: 0;
+  background: var(--schwarz); color: #f5f3ee; outline: 2px solid #f5f3ee; transform: rotate(-1deg); }
 
-/* Projekte als Karten */
-.projekte { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; margin-top: 10px; }
-.projekt { position: relative; padding: 22px 22px 20px; background: #1b1b1b; border: 3px solid var(--weiss);
-  box-shadow: 7px 7px 0 var(--farbe); transform: rotate(var(--k, -.8deg));
+/* Karten (Projekte, Skills) als helle Papierschnipsel auf dem schwarzen Grund */
+.projekte { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px 24px; margin-top: 14px; }
+.projekt { position: relative; padding: 24px 22px 22px; background: #f5f3ee; color: var(--schwarz);
+  box-shadow: 8px 8px 0 var(--farbe); transform: rotate(var(--k, -1.4deg));
   transition: transform .2s var(--federn), box-shadow .2s; }
-.projekt:nth-child(even) { --k: .8deg; }
+.projekt:nth-child(even) { --k: 1.2deg; }
+.projekt:nth-child(3n) { --k: -.4deg; }
+/* Klebestreifen oben */
+.projekt::before { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px;
+  background: rgba(255,255,255,.55); transform: rotate(-4deg); clip-path: polygon(0 10%, 100% 0, 97% 100%, 3% 88%); }
 .projekt:hover { transform: rotate(0) translateY(-6px) scale(1.02); box-shadow: 12px 12px 0 var(--hell); }
-.projekt .nr { position: absolute; top: -18px; right: 14px; font-family: var(--titel); font-size: 34px;
-  color: var(--schwarz); background: var(--hell); padding: 0 10px; transform: skewX(-12deg) rotate(4deg); }
-.projekt h3 { margin-top: 4px; }
+.projekt .nr { position: absolute; top: -20px; right: 14px; font-family: "Alfa Slab One", var(--titel); font-size: 30px;
+  color: #f5f3ee; background: var(--schwarz); padding: 0 10px; transform: rotate(6deg); box-shadow: 3px 3px 0 var(--farbe); }
+.projekt h3 { margin: 4px 0 10px; font-family: "Archivo Black", var(--titel); font-size: 22px; line-height: 1.15; color: var(--schwarz); }
+.projekt h3 small { color: var(--dunkel); font-size: 15px; opacity: 1; }
 .projekt p { font-size: 15.5px; }
 .projekt .tags { margin-top: 14px; }
 .projekt .tags span { font-size: 15px; }
+.projekt .tags span:nth-child(3n+1) { background: var(--schwarz); color: #f5f3ee; box-shadow: 3px 3px 0 var(--farbe); }
 
-/* Statuswerte (Skills) */
-.werte { list-style: none; display: grid; gap: 12px; }
-.werte li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
-.werte li > span { font-family: var(--titel); font-size: 21px; }
-.werte li > span small { display: block; font-family: var(--text); font-size: 13px; }
-.balken { display: flex; gap: 5px; }
-.balken i { width: clamp(22px, 2.6vw, 38px); height: 22px; background: #2a2a2a; transform: skewX(-18deg); }
-.balken i.voll { background: var(--hell); box-shadow: 3px 3px 0 var(--farbe); animation: fuellen .3s var(--federn) both; }
-@keyframes fuellen { from { transform: skewX(-18deg) scaleY(0); } }
-
-/* Zertifikate */
-.zertifikate { list-style: none; display: grid; gap: 10px; }
-.zertifikate li { padding: 10px 14px; background: #1b1b1b; border-left: 6px solid var(--hell); }
-.zertifikate b { display: block; font-family: var(--titel); font-weight: 400; font-size: 19px; }
-.zertifikate a { color: var(--hell); margin-left: 8px; font-family: var(--schmal); font-size: 17px; letter-spacing: 1px; }
+/* Zertifikate als schräg geklebte Streifen */
+.zertifikate { list-style: none; display: grid; gap: 14px; }
+.zertifikate li { padding: 10px 16px; background: #f5f3ee; color: var(--schwarz); transform: rotate(-.8deg);
+  box-shadow: 5px 5px 0 var(--farbe); width: fit-content; max-width: 100%; }
+.zertifikate li:nth-child(even) { transform: rotate(.8deg); margin-left: 3%; }
+.zertifikate b { display: block; font-family: "Archivo Black", var(--titel); font-weight: 400; font-size: 17px; }
+.zertifikate a { color: var(--dunkel); margin-left: 8px; font-family: var(--schmal); font-size: 17px; letter-spacing: 1px; }
 
 /* Zeitleiste */
 .zeitleiste { list-style: none; position: relative; padding-left: 38px; margin-bottom: 30px; }
@@ -344,28 +359,29 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 .zeitleiste > li { position: relative; padding-bottom: 26px; }
 .zeitleiste > li::before { content: ""; position: absolute; left: -38px; top: 2px; width: 28px; height: 28px; background: var(--hell);
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-.zeitleiste time { font-family: var(--schmal); font-size: 20px; letter-spacing: 1px; color: var(--schwarz);
-  background: var(--weiss); padding: 0 10px; display: inline-block; transform: skewX(-12deg); }
-.zeitleiste h3 { margin: 10px 0 6px; }
+.zeitleiste time { font-family: "Alfa Slab One", var(--titel); font-size: 15px; color: var(--schwarz);
+  background: #f5f3ee; padding: 1px 10px; display: inline-block; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--farbe); }
+.zeitleiste h3 { margin: 12px 0 6px; font-family: "Archivo Black", var(--titel); font-size: 22px; }
 .zeitleiste ul { padding-left: 18px; }
 
 /* Knöpfe */
-.knoepfe { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; max-width: none !important; }
-.knopf { display: inline-block; font-family: var(--titel); font-size: clamp(18px, 1.8vw, 26px); text-decoration: none;
-  color: var(--schwarz); background: var(--hell); padding: 8px 22px; transform: skewX(-12deg);
-  box-shadow: 6px 6px 0 var(--weiss); transition: transform .15s var(--federn), box-shadow .15s; }
-.knopf.hell { background: var(--weiss); box-shadow: 6px 6px 0 var(--hell); }
-.knopf:hover, .knopf:focus-visible { transform: skewX(-12deg) translate(-3px, -3px) scale(1.05); box-shadow: 10px 10px 0 var(--farbe); }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 26px; max-width: none !important; }
+.knopf { display: inline-block; font-family: "Alfa Slab One", var(--titel); font-size: clamp(16px, 1.6vw, 22px); text-decoration: none;
+  color: var(--schwarz); background: var(--hell); padding: 10px 22px; transform: rotate(-2deg);
+  box-shadow: 6px 6px 0 #f5f3ee; transition: transform .15s var(--federn), box-shadow .15s; }
+.knopf.hell { background: #f5f3ee; box-shadow: 6px 6px 0 var(--hell); transform: rotate(1.5deg); }
+.knopf:hover, .knopf:focus-visible { transform: rotate(0) translate(-3px, -3px) scale(1.05); box-shadow: 10px 10px 0 var(--farbe); }
 .rechtlich { margin-top: 40px; font-family: var(--schmal); font-size: 18px !important; letter-spacing: 1px; }
 .rechtlich a, .fusszeile a { color: inherit; }
 
 /* Impressum-Link im Hauptmenü (muss von jeder Seite erreichbar sein) */
 .fusszeile { position: fixed; z-index: 6; left: 50%; bottom: 1vh; transform: translateX(-50%);
   font-family: var(--schmal); font-size: 14px; letter-spacing: 1px; background: var(--schwarz); padding: 1px 10px; }
-.zurueck { font-family: var(--schmal); font-size: 22px; letter-spacing: 1px; padding: 4px 14px;
-  background: var(--weiss); color: var(--schwarz); transform: skewX(-12deg); transition: transform .15s var(--federn), background .1s; }
-.zurueck small { font-size: .7em; opacity: .6; margin-left: 6px; }
-.zurueck:hover, .zurueck:focus-visible { background: var(--hell); transform: skewX(-12deg) translateX(-6px) scale(1.06); }
+.zurueck { font-family: "Alfa Slab One", var(--titel); font-size: 18px; padding: 4px 14px;
+  background: #f5f3ee; color: var(--schwarz); transform: rotate(-3deg); box-shadow: 4px 4px 0 var(--farbe);
+  transition: transform .15s var(--federn), background .1s; }
+.zurueck small { font-family: var(--schmal); font-size: .8em; opacity: .6; margin-left: 6px; }
+.zurueck:hover, .zurueck:focus-visible { background: var(--hell); transform: rotate(-3deg) translateX(-6px) scale(1.06); }
 
 /* ---------- Handy ---------- */
 @media (max-width: 800px) {
@@ -404,3 +420,10 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 .anschrift summary::-webkit-details-marker { display: none; }
 .anschrift[open] summary { opacity: .6; }
 .anschrift p { margin-top: 10px; }
+
+/* Skills: Themenblöcke ohne Bewertung, Nachweis darunter */
+.skills-bloecke { margin-top: 26px; }
+.nachweis { margin-top: 14px; font-size: 15px !important; border-left: 4px solid var(--farbe); padding-left: 10px; }
+/* Rechtsseiten laden kein Skript: Überschriften in einer der Collage-Schriften */
+.rechtsseite .karte h2 { font-family: "Alfa Slab One", var(--titel); color: var(--hell); }
+.rechtsseite .karte h3 { font-family: "Archivo Black", var(--titel); font-size: clamp(20px, 2vw, 28px); }

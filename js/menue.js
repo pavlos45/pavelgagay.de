@@ -4,7 +4,7 @@
   const MENUE = {
     'ueber-mich': { farbe: '#e5191c', hell: '#ff7b6b', dunkel: '#5e0507', stern: 'ÜBER<br>MICH', wort: 'ÜBER MICH', frage: 'Wer ist das?',        antwort: 'Pavel Gagay' },
     'projekte':   { farbe: '#2fbf1f', hell: '#a6ff4d', dunkel: '#0b3f05', stern: 'MEINE<br>WERKE', wort: 'PROJEKTE', frage: 'Woran arbeite ich?', antwort: 'Ausgewählte Arbeiten' },
-    'skills':     { farbe: '#f5b800', hell: '#fff27a', dunkel: '#5a4200', stern: 'SKILL<br>CHECK', wort: 'SKILLS',  frage: 'Was kann ich?',       antwort: 'Meine Statuswerte' },
+    'skills':     { farbe: '#f5b800', hell: '#fff27a', dunkel: '#5a4200', stern: 'SKILL<br>CHECK', wort: 'SKILLS',  frage: 'Was kann ich?',       antwort: 'Mein Werkzeugkasten' },
     'lebenslauf': { farbe: '#0fa3c4', hell: '#8ff0ff', dunkel: '#033a48', stern: 'MEIN<br>WEG',    wort: 'LEBENSLAUF', frage: 'Wo war ich?',     antwort: 'Stationen & PDF' },
     'kontakt':    { farbe: '#f0287f', hell: '#ff9fcd', dunkel: '#5c0430', stern: 'SAG<br>HALLO!',  wort: 'KONTAKT', frage: 'Interesse geweckt?', antwort: 'Schreib mir' },
   };
@@ -16,10 +16,8 @@
   const BRIEF_SCHRIFTEN = ['"Playfair Display"', '"Alfa Slab One"', '"Archivo Black"', '"Abril Fatface"', 'Anton', '"Bebas Neue"'];
   let briefSaat = 7;
   const briefZufall = () => (briefSaat = (briefSaat * 9301 + 49297) % 233280) / 233280;  // immer gleich
-  knoepfe.forEach(k => {
-    const text = k.querySelector('.text').textContent;
-    k.setAttribute('aria-label', text);
-    k.style.setProperty('--neig', (briefZufall() * 6 - 3).toFixed(1) + 'deg');
+  // Baut aus einem Text ausgeschnittene Buchstaben; der echte Text bleibt für Screenreader erhalten
+  function erpresserbrief(text) {
     const woerter = document.createElement('span');
     woerter.className = 'woerter';
     woerter.setAttribute('aria-hidden', 'true');
@@ -40,7 +38,25 @@
       b.style.setProperty('--i', i);
       woerter.append(b);
     });
-    k.append(woerter);
+    return woerter;
+  }
+  knoepfe.forEach(k => {
+    const text = k.querySelector('.text').textContent;
+    k.setAttribute('aria-label', text);
+    k.style.setProperty('--neig', (briefZufall() * 6 - 3).toFixed(1) + 'deg');
+    k.append(erpresserbrief(text));
+  });
+  // Seitentitel und Abschnittsüberschriften der Inhaltsseiten im selben Stil
+  document.querySelectorAll('.karte > h2, .karte > h3').forEach(h => {
+    const knoten = [...h.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (!knoten) return;
+    const text = knoten.textContent.trim();
+    const echt = document.createElement('span');
+    echt.className = 'unsichtbar'; echt.textContent = text;
+    h.classList.add('brief');
+    h.insertBefore(echt, knoten);
+    h.insertBefore(erpresserbrief(text), knoten);
+    knoten.remove();
   });
   const figur = document.querySelector('.figur');
   const collage = document.querySelector('.collage');
@@ -223,23 +239,7 @@
     collage.append(el);
   });
 
-  // ---------- Statusbalken für die Skills (Wert 1–5 aus data-wert) ----------
-  document.querySelectorAll('.werte li').forEach((li, zeile) => {
-    const wert = Math.max(0, Math.min(5, Number(li.dataset.wert) || 0));
-    const balken = document.createElement('span');
-    balken.className = 'balken';
-    balken.setAttribute('role', 'img');
-    balken.setAttribute('aria-label', `${wert} von 5`);
-    for (let i = 0; i < 5; i++) {
-      const stueck = document.createElement('i');
-      if (i < wert) {
-        stueck.className = 'voll';
-        stueck.style.animationDelay = (0.45 + zeile * 0.06 + i * 0.07).toFixed(2) + 's';
-      }
-      balken.append(stueck);
-    }
-    li.append(balken);
-  });
+
 
   waehle('ueber-mich', true);
 })();
