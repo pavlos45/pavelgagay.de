@@ -20,7 +20,10 @@
 html, body { height: 100%; }
 body { background: var(--schwarz); color: var(--weiss); font-family: var(--text); overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
+:focus-visible { outline: 3px solid #f5f3ee; outline-offset: 3px; }
+/* auf hellem Grund (Glas, Papier) dunkle Kontur */
+.menue button:focus-visible { outline: 4px solid var(--schwarz); outline-offset: 8px; }
+.projekt :focus-visible, .zertifikate :focus-visible, .ascii-katze :focus-visible { outline-color: var(--schwarz); }
 
 /* ---------- Bühne und Ebenen ---------- */
 .buehne { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
@@ -43,15 +46,18 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   z-index: 4; bottom: 0; right: 6vw; height: 97vh; width: auto; pointer-events: none;
   transform-origin: 50% 100%;
   filter: drop-shadow(18px 12px 0 var(--dunkel));
-  animation: figurRein .6s var(--federn) both;
+  translate: var(--px, 0) var(--py, 0); transition: translate .5s cubic-bezier(.2, .8, .3, 1);
+  animation: figurRein .6s var(--federn) both, atmen 6s ease-in-out .6s infinite;
 }
 @keyframes figurRein { from { transform: translateX(16vw) skewX(-10deg); opacity: 0; } }
-/* kleiner Hüpfer bei jedem Wechsel im Menü */
-.figur.hops { animation: hops .32s var(--federn); }
+/* Ruhezustand: die Figur atmet kaum merklich */
+@keyframes atmen { 0%, 100% { transform: none; } 50% { transform: scale(1.008) rotate(-.3deg); } }
+/* Hüpfer bei jedem Wechsel im Menü, der Versatzschatten springt kurz weiter heraus */
+.figur.hops { animation: hops .36s var(--federn), atmen 6s ease-in-out .36s infinite; }
 @keyframes hops {
-  0%   { transform: none; }
-  40%  { transform: translateY(-1.6vh) rotate(-1.2deg) scale(1.015); }
-  100% { transform: none; }
+  0%   { transform: none; filter: drop-shadow(18px 12px 0 var(--dunkel)); }
+  40%  { transform: translateY(-1.6vh) rotate(-1.2deg) scale(1.015); filter: drop-shadow(30px 20px 0 var(--dunkel)); }
+  100% { transform: none; filter: drop-shadow(18px 12px 0 var(--dunkel)); }
 }
 
 /* ---------- Links Glas, rechts das bewegte Feld (.lebendig) ---------- */
@@ -224,19 +230,26 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   position: fixed; inset: 0; z-index: 10; overflow-y: auto; overflow-x: hidden;
   display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: 2vw; align-items: start;
   padding: 0 4vw 0 2vw;
-  background:
-    radial-gradient(circle, var(--dunkel) 2.5px, transparent 3px) 0 0 / 15px 15px,
-    repeating-linear-gradient(115deg, transparent 0 120px, rgba(255,255,255,.07) 120px 220px),
-    var(--farbe);
+  background: var(--farbe);
 }
 .panel[hidden] { display: none; }
+/* wie im Ausrüstungsmenü: hellgraue Zone für die Figur, schräges schwarzes Band, rechts die Menüfarbe (eigene SVG) */
+.panel::before, .panel::after { content: ""; position: fixed; pointer-events: none; z-index: 0; }
+.panel::before { inset: 0; background: url("../img/formen/teilung.svg") 0 0 / 100% 100% no-repeat;
+  animation: zonenRein .42s var(--zack) both; }
+@keyframes zonenRein { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+/* eigene Sternstrahlen hinter dem Kopf der Figur, drehen sehr langsam */
+.panel::after { left: calc(18vw - 70vh); top: -28vh; width: 140vh; height: 140vh; opacity: .55;
+  background: url("../img/formen/strahlen.svg") center / contain no-repeat;
+  clip-path: polygon(0 0, 61% 0, 48% 100%, 0 100%); } /* Drehung steckt in der SVG selbst, so bleibt der Zuschnitt fest */
+.panel > * { position: relative; z-index: 1; }
 /* Figur links, bleibt beim Scrollen stehen */
 .panel-figur {
   position: sticky; top: 0; height: 100vh; width: 100%; object-fit: contain; object-position: 50% 100%;
   filter: drop-shadow(18px 12px 0 var(--dunkel));
-  animation: panelFigur .55s var(--federn) .1s both;
+  animation: panelFigur .55s var(--federn) .18s both, atmen 6s ease-in-out .8s infinite;
 }
-@keyframes panelFigur { from { transform: translateX(-30vw) rotate(-6deg); opacity: 0; } }
+@keyframes panelFigur { from { transform: translateX(-30vw) rotate(-6deg) skewX(-8deg); opacity: 0; } }
 
 .karte {
   position: relative; margin: 6vh 0 8vh; padding: 46px 6% 60px; background: var(--schwarz);
@@ -279,9 +292,11 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 
 /* Steckbrief: Begriff links als Schnipsel, Wert rechts */
 .steckbrief { display: grid; grid-template-columns: max-content 1fr; gap: 12px 22px; }
-.steckbrief dt { font-family: "Archivo Black", var(--titel); font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
-  color: var(--schwarz); background: var(--hell); padding: 2px 10px; height: fit-content; transform: rotate(-2deg); }
-.steckbrief dt:nth-of-type(even) { background: #f5f3ee; transform: rotate(1.5deg); }
+.steckbrief dt { display: flex; align-items: center; gap: 6px; font-family: Anton, var(--titel); font-size: 17px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--schwarz); background: #f5f3ee; padding: 2px 14px 2px 8px; height: fit-content;
+  clip-path: polygon(0 6%, 100% 0, 97% 100%, 2% 94%); box-shadow: none; transform: rotate(-2deg); }
+.steckbrief dt::before { content: ""; width: 1em; height: 1em; flex: none; background: url("../img/formen/stern.svg") center / contain no-repeat; }
+.steckbrief dt:nth-of-type(even) { background: var(--hell); transform: rotate(1.5deg) translateX(10px); }
 .steckbrief dd { border-bottom: 2px dashed #333; padding-bottom: 8px; }
 
 /* Schlafende ASCII-Katze bei Freizeit: heller Papierschnipsel mit Klebestreifen */
@@ -354,7 +369,8 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 /* Impressum-Link im Hauptmenü (muss von jeder Seite erreichbar sein) */
 .fusszeile { position: fixed; z-index: 6; left: 50%; bottom: 1vh; transform: translateX(-50%);
   font-family: var(--schmal); font-size: 14px; letter-spacing: 1px; background: var(--schwarz); padding: 1px 10px; }
-.zurueck { font-family: "Alfa Slab One", var(--titel); font-size: 18px; padding: 4px 14px;
+.fusszeile a, .rechtlich a, .zertifikate a { display: inline-block; padding: 4px 2px; min-height: 24px; }
+.zurueck { font-family: "Alfa Slab One", var(--titel); font-size: 18px; padding: 4px 14px; min-height: 44px;
   background: #f5f3ee; color: var(--schwarz); transform: rotate(-3deg); box-shadow: 4px 4px 0 var(--farbe);
   transition: transform .15s var(--federn), background .1s; }
 .zurueck small { font-family: var(--schmal); font-size: .8em; opacity: .6; margin-left: 6px; }
@@ -373,6 +389,7 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   .fusszeile { bottom: 1vh; }
   .panel { grid-template-columns: 1fr; padding: 0 4vw; gap: 0; }
   .panel-figur { position: relative; height: 42vh; }
+  .panel::after { left: -40vh; top: -30vh; width: 110vh; height: 110vh; clip-path: none; opacity: .35; }
   .karte { margin-top: -6vh; padding: 32px 6% 48px; }
   .steckbrief { grid-template-columns: 1fr; gap: 2px; }
   .steckbrief dd { margin-bottom: 8px; }
@@ -383,6 +400,7 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .wisch, .blitz, .uebergang { display: none; }
+  .figur { translate: none; }
 }
 
 /* ---------- Rechtsseiten (Impressum, Datenschutz) ---------- */

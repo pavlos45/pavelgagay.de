@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">
+<style>g{animation:d 160s linear infinite}@keyframes d{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){g{animation:none}}</style>
+<g>
+<!-- eigene Form: unregelmäßige Sternstrahlen für den Hintergrund der Inhaltsseiten -->
+<polygon points="0,0 140.0,0.0 136.4,31.7" fill="#0b0b0b"/>
+<polygon points="0,0 111.7,84.4 78.3,116.0" fill="#f5f3ee"/>
+<polygon points="0,0 0.0,140.0 -14.2,139.3" fill="#f5f3ee"/>
+<polygon points="0,0 -25.7,137.6 -62.7,125.2" fill="#f5f3ee"/>
+<polygon points="0,0 -89.4,107.7 -104.8,92.9" fill="#0b0b0b"/>
+<polygon points="0,0 -139.4,-12.9 -136.6,-30.5" fill="#f5f3ee"/>
+<polygon points="0,0 -107.7,-89.4 -75.9,-117.6" fill="#f5f3ee"/>
+<polygon points="0,0 -19.3,-138.7 16.1,-139.1" fill="#0b0b0b"/>
+<polygon points="0,0 79.1,-115.5 114.4,-80.7" fill="#f5f3ee"/>
+<polygon points="0,0 132.7,-44.5 138.5,-20.3" fill="#0b0b0b"/>
+</g>
+</svg>

@@ -58,11 +58,11 @@
 
   <nav class="menue" aria-label="Hauptmenü">
     <ul>
-      <li><button data-id="ueber-mich" aria-controls="panel-ueber-mich"><span class="nr">01</span><span class="text">Über mich</span></button></li>
-      <li><button data-id="projekte" aria-controls="panel-projekte"><span class="nr">02</span><span class="text">Projekte</span></button></li>
-      <li><button data-id="skills" aria-controls="panel-skills"><span class="nr">03</span><span class="text">Skills</span></button></li>
-      <li><button data-id="lebenslauf" aria-controls="panel-lebenslauf"><span class="nr">04</span><span class="text">Lebenslauf</span></button></li>
-      <li><button data-id="kontakt" aria-controls="panel-kontakt"><span class="nr">05</span><span class="text">Kontakt</span></button></li>
+      <li><button data-id="ueber-mich" aria-haspopup="dialog" aria-controls="panel-ueber-mich"><span class="nr">01</span><span class="text">Über mich</span></button></li>
+      <li><button data-id="projekte" aria-haspopup="dialog" aria-controls="panel-projekte"><span class="nr">02</span><span class="text">Projekte</span></button></li>
+      <li><button data-id="skills" aria-haspopup="dialog" aria-controls="panel-skills"><span class="nr">03</span><span class="text">Skills</span></button></li>
+      <li><button data-id="lebenslauf" aria-haspopup="dialog" aria-controls="panel-lebenslauf"><span class="nr">04</span><span class="text">Lebenslauf</span></button></li>
+      <li><button data-id="kontakt" aria-haspopup="dialog" aria-controls="panel-kontakt"><span class="nr">05</span><span class="text">Kontakt</span></button></li>
     </ul>
   </nav>
 
@@ -74,7 +74,7 @@
 <!-- ================= Inhaltsseiten ================= -->
 
 <!-- Über mich -->
-<section class="panel" id="panel-ueber-mich" aria-labelledby="t-ueber-mich" hidden>
+<section class="panel" id="panel-ueber-mich" role="dialog" aria-modal="true" aria-labelledby="t-ueber-mich" hidden>
   <img class="panel-figur" src="img/figuren/kontakt.png" alt="Pavel Gagay als Persona-Figur beim Erklären">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
@@ -106,7 +106,7 @@
 </section>
 
 <!-- Projekte -->
-<section class="panel" id="panel-projekte" aria-labelledby="t-projekte" hidden>
+<section class="panel" id="panel-projekte" role="dialog" aria-modal="true" aria-labelledby="t-projekte" hidden>
   <img class="panel-figur" src="img/figuren/projekte.png" alt="Pavel Gagay als Persona-Figur beim Schreiben an der Tafel">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
@@ -156,7 +156,7 @@
 </section>
 
 <!-- Skills -->
-<section class="panel" id="panel-skills" aria-labelledby="t-skills" hidden>
+<section class="panel" id="panel-skills" role="dialog" aria-modal="true" aria-labelledby="t-skills" hidden>
   <img class="panel-figur" src="img/figuren/skills.png" alt="Pavel Gagay als Persona-Figur, Porträt im Profil">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
@@ -199,7 +199,7 @@
 </section>
 
 <!-- Lebenslauf -->
-<section class="panel" id="panel-lebenslauf" aria-labelledby="t-lebenslauf" hidden>
+<section class="panel" id="panel-lebenslauf" role="dialog" aria-modal="true" aria-labelledby="t-lebenslauf" hidden>
   <img class="panel-figur" src="img/figuren/lebenslauf.png" alt="Pavel Gagay als Persona-Figur, Porträt mit Brille">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>
@@ -236,7 +236,7 @@
 </section>
 
 <!-- Kontakt -->
-<section class="panel" id="panel-kontakt" aria-labelledby="t-kontakt" hidden>
+<section class="panel" id="panel-kontakt" role="dialog" aria-modal="true" aria-labelledby="t-kontakt" hidden>
   <img class="panel-figur" src="img/figuren/kontakt.png" alt="Pavel Gagay als Persona-Figur beim Erklären">
   <div class="karte">
     <button class="zurueck">← ZURÜCK <small>ESC</small></button>

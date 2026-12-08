@@ -63,6 +63,10 @@
   const wisch = document.querySelector('.wisch');
   const blitz = document.querySelector('.blitz');
   const uebergang = document.querySelector('.uebergang');
+  const buehne = document.getElementById('buehne');
+  const fusszeile = document.querySelector('.fusszeile');
+  // Offene Inhaltsseite verhält sich wie ein Dialog: alles dahinter ist für Tastatur und Screenreader gesperrt
+  const sperreHintergrund = an => { buehne.inert = an; fusszeile.inert = an; };
   const wenigBewegung = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let aktuell = null;
@@ -117,6 +121,7 @@
     neuStarten(knopf, 'gewaehlt');
 
     const zeigen = () => {
+      sperreHintergrund(true);
       panel.hidden = false;
       panel.scrollTop = 0;
       panel.querySelector('.zurueck').focus({ preventScroll: true });
@@ -138,6 +143,7 @@
     const knopf = knoepfe.find(k => k.dataset.id === offen);
     offen = null;
     panel.hidden = true;
+    sperreHintergrund(false);
     knopf.focus();
     if (!wenigBewegung) neuStarten(uebergang, 'zu');
   }
@@ -203,6 +209,19 @@
   });
 
 
+
+  // Figur folgt der Maus ganz leicht (Parallaxe, nur mit Maus und ohne „weniger Bewegung“)
+  if (!wenigBewegung && matchMedia('(pointer: fine)').matches) {
+    let rahmen = 0;
+    addEventListener('pointermove', e => {
+      cancelAnimationFrame(rahmen);
+      rahmen = requestAnimationFrame(() => {
+        const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+        figur.style.setProperty('--px', (x * -20).toFixed(1) + 'px');
+        figur.style.setProperty('--py', (y * -12).toFixed(1) + 'px');
+      });
+    });
+  }
 
   // Bei "weniger Bewegung" stehen auch die ASCII-Videos still
   if (wenigBewegung) document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
