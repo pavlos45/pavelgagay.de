@@ -15,18 +15,45 @@
 <main class="buehne" id="buehne">
   <div class="hintergrund" aria-hidden="true"></div>
   <div class="wisch" aria-hidden="true"></div>
-  <div class="riesenwort" aria-hidden="true">ÜBER MICH</div>
 
-  <div class="zaun" aria-hidden="true"></div>
-  <div class="collage" aria-hidden="true"></div>
+
+  <!-- links ruhige Glasfläche, rechts das einzige bewegte Feld -->
+  <div class="glas-motiv" aria-hidden="true"><span></span><span></span></div>
+  <div class="lebendig" aria-hidden="true">
+    <video class="ascii-hg" autoplay muted loop playsinline preload="auto" disablepictureinpicture>
+      <source src="img/ascii/mandelbrot.mp4" type="video/mp4">
+      <source src="img/ascii/mandelbrot.webm" type="video/webm">
+    </video>
+    <div class="ascii-farbe"></div>
+    <div class="collage"></div>
+  </div>
+  <svg class="balken" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <!-- roter Balken kreuzt die Kante, scheint links weich durchs Glas -->
+    <polygon class="tinte" points="35.8,0 39.4,0 67.2,100 61.8,100"/>
+    <polygon class="rot"   points="36.6,0 38.6,0 66.1,100 62.9,100"/>
+  </svg>
+  <!-- Glas-Panel über der ganzen linken Seite: durchscheinend, weichgezeichnet -->
+  <div class="schleier" aria-hidden="true"></div>
+  <svg class="balken" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="glasSchatten" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".28"/>
+      </linearGradient>
+    </defs>
+    <!-- Glaskante: weicher Schatten, heller Lichtrand, dann die Kante zum bewegten Feld -->
+    <polygon fill="url(#glasSchatten)" points="34.4,0 39.6,0 57.8,100 52.6,100"/>
+    <polygon class="glanz" points="38.7,0 39.25,0 57.45,100 56.8,100"/>
+    <polygon class="tinte" points="39.4,0 43.2,0 62.4,100 57.6,100"/>
+    <polygon class="creme" points="40.5,0 42.3,0 61.4,100 58.7,100"/>
+  </svg>
 
   <img class="figur" src="img/figuren/kontakt.png" alt="" aria-hidden="true">
 
   <div class="blitz" aria-hidden="true"></div>
 
   <header class="kopf">
-    <h1>PAVEL<br>GAGAY</h1>
-    <span class="etikett">PORTFOLIO</span>
+    <h1><span class="unsichtbar">Pavel Gagay</span><span class="p5-name" aria-hidden="true"><span style="font-family:&quot;Archivo Black&quot;;--ds:1.16;--dr:-5deg;--dy:0em">P</span><span style="font-family:&quot;Alfa Slab One&quot;;--ds:.8;--dr:7deg;--dy:.1em">a</span><span class="kasten" style="font-family:&quot;Abril Fatface&quot;;--ds:1.05;--dr:-3deg;--dy:0em">V</span><span style="font-family:&quot;Archivo Black&quot;;--ds:.82;--dr:-6deg;--dy:.08em">e</span><span style="font-family:Anton;--ds:1.22;--dr:5deg;--dy:-.04em">L</span><span class="luecke"></span><span style="font-family:&quot;Alfa Slab One&quot;;--ds:1.2;--dr:-7deg;--dy:0em">G</span><span style="font-family:&quot;Archivo Black&quot;;--ds:.8;--dr:5deg;--dy:.1em">a</span><span class="kasten" style="font-family:Anton;--ds:1.1;--dr:4deg;--dy:-.02em">G</span><span style="font-family:&quot;Playfair Display&quot;;--ds:.88;--dr:-4deg;--dy:.06em">a</span><span style="font-family:&quot;Archivo Black&quot;;--ds:1.14;--dr:-8deg;--dy:0em">Y</span></span></h1>
   </header>
 
   <nav class="menue" aria-label="Hauptmenü">
@@ -38,13 +65,6 @@
       <li><button data-id="kontakt" aria-controls="panel-kontakt"><span class="nr">05</span><span class="text">Kontakt</span></button></li>
     </ul>
   </nav>
-
-  <div class="stern" aria-hidden="true"><span class="stern-text">ÜBER<br>MICH</span></div>
-
-  <div class="info" aria-live="polite">
-    <p class="frage">Wer ist das?</p>
-    <p class="antwort">Pavel Gagay</p>
-  </div>
 
   <div class="tasten" aria-hidden="true">↑↓ WÄHLEN · ENTER ÖFFNEN · ESC ZURÜCK</div>
 </main>
@@ -71,7 +91,16 @@
       <dt>Ort</dt><dd>Berlin</dd>
       <dt>Sprachen</dt><dd>Deutsch, Russisch, Englisch (C1)</dd>
       <dt>Eigenschaften</dt><dd class="tags"><span>Anpassungsfähig</span><span>Lernbereit</span></dd>
-      <dt>Freizeit</dt><dd class="tags"><span>Sauna</span><span>Radsport</span><span>Kartenzauberei</span><span>Katzenmensch</span></dd>
+      <dt>Freizeit</dt><dd>
+        <p class="tags"><span>Sauna</span><span>Radsport</span><span>Kartenzauberei</span><span>Katzenmensch</span></p>
+        <figure class="ascii-katze" role="img" aria-label="ASCII-Animation einer schlafenden Katze">
+          <video autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true">
+            <source src="img/ascii/katze.mp4" type="video/mp4">
+            <source src="img/ascii/katze.webm" type="video/webm">
+          </video>
+          <figcaption aria-hidden="true">Ruhemodus</figcaption>
+        </figure>
+      </dd>
     </dl>
   </div>
 </section>

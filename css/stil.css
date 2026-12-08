@@ -26,16 +26,9 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 .buehne { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
 .buehne > * { position: absolute; }
 
-.hintergrund {
+.hintergrund { /* ruhiger Farbverlauf, scheint links weich durchs Glas */
   inset: 0; z-index: 0;
-  background:
-    radial-gradient(circle, var(--dunkel) 2.5px, transparent 3px) 0 0 / 15px 15px,
-    repeating-linear-gradient(115deg, transparent 0 120px, rgba(255,255,255,.07) 120px 220px),
-    var(--farbe);
-}
-.hintergrund::after { /* Raster nur an den Rändern, Mitte bleibt ruhig */
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 70% 80% at 62% 45%, var(--farbe) 35%, transparent 75%);
+  background: linear-gradient(118deg, var(--hell) 0%, var(--farbe) 38%, var(--dunkel) 100%);
 }
 
 .wisch { /* neue Farbe fegt schräg über den Hintergrund */
@@ -44,15 +37,6 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 }
 .wisch.laeuft { visibility: visible; animation: wischen .28s var(--zack) forwards; }
 @keyframes wischen { to { clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%); } }
-
-.riesenwort {
-  z-index: 2; left: 26vw; top: 50%; white-space: nowrap;
-  font-family: var(--titel); font-size: 24vw; line-height: 1; letter-spacing: -.02em;
-  color: transparent; -webkit-text-stroke: 4px var(--dunkel); opacity: .35;
-  transform: translateY(-50%) rotate(-8deg);
-}
-.riesenwort.neu { animation: wortRein .45s var(--federn); }
-@keyframes wortRein { from { transform: translate(18vw, -50%) rotate(-8deg); opacity: 0; } }
 
 /* ---------- Figur (eine für das ganze Hauptmenü) ---------- */
 .figur {
@@ -70,8 +54,36 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   100% { transform: none; }
 }
 
-/* ---------- Collage: Sterne, Buchstaben-Schnipsel, Formen ---------- */
-.collage { inset: 0; z-index: 3; pointer-events: none; }
+/* ---------- Links Glas, rechts das bewegte Feld (.lebendig) ---------- */
+/* unbewegte Sternformen hinter dem Glas: werden weichgezeichnet und zeigen, dass das Panel durchscheint */
+.glas-motiv { inset: 0; z-index: 2; pointer-events: none; }
+.glas-motiv span { position: absolute; aspect-ratio: 1;
+  clip-path: polygon(50% 0, 56% 30%, 75% 7%, 66% 35%, 93% 25%, 72% 45%, 100% 50%, 72% 56%, 93% 75%, 66% 66%, 75% 93%, 56% 71%, 50% 100%, 44% 71%, 25% 93%, 34% 66%, 7% 75%, 28% 56%, 0 50%, 28% 45%, 7% 25%, 34% 35%, 25% 7%, 44% 30%); }
+.glas-motiv span:first-child { left: -14vh; top: 8vh; height: 92vh; background: var(--schwarz); opacity: .7; transform: rotate(8deg); }
+.glas-motiv span:last-child { left: 22vw; top: -16vh; height: 52vh; background: #f5f3ee; opacity: .8; transform: rotate(-14deg); }
+.lebendig { inset: 0; z-index: 3; pointer-events: none; isolation: isolate; overflow: hidden;
+  background: var(--schwarz); clip-path: polygon(41.4% 0, 100% 0, 100% 100%, 60% 100%); }
+/* ASCII-Mandelbrot: weiße Zeichen auf Schwarz, per multiply in der Menüfarbe eingefärbt */
+.ascii-hg { position: absolute; left: 40%; top: 0; width: 60%; height: 100%; object-fit: cover; opacity: .9; }
+.ascii-farbe { position: absolute; inset: 0; background: var(--hell); mix-blend-mode: multiply; transition: background-color .3s; }
+.balken { inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+/* Glas-Panel (Glassmorphism): halbtransparent, Hintergrund weichgezeichnet, Lichtreflex.
+   Lichtrand und Schatten an der schrägen Kante kommen aus dem SVG darüber (.glanz). */
+.schleier { inset: 0; z-index: 3; pointer-events: none;
+  clip-path: polygon(0 0, 41.6% 0, 60.2% 100%, 0 100%);
+  background: linear-gradient(150deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.14) 45%, rgba(255,255,255,.22) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); }
+.schleier::before { /* schräger Lichtreflex */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(118deg, transparent 18%, rgba(255,255,255,.22) 19%, rgba(255,255,255,.06) 30%, transparent 31%,
+    transparent 62%, rgba(255,255,255,.12) 63%, transparent 70%); }
+.schleier::after { /* feiner heller Rand oben und links */
+  content: ""; position: absolute; inset: 0; box-shadow: inset 2px 2px 0 rgba(255,255,255,.55), inset 0 0 60px rgba(255,255,255,.12); }
+.balken .glanz { fill: rgba(255,255,255,.7); }
+
+/* ---------- Collage: Sterne und Formen, nur im bewegten Feld ---------- */
+.collage { position: absolute; inset: 0; pointer-events: none; }
+.lebendig .raster { background-image: radial-gradient(circle, var(--farbe) 32%, transparent 36%); opacity: .55; }
 .collage > * { position: absolute; left: var(--x); top: var(--y); transform: rotate(var(--r, 0deg)); }
 .collage .schweben { animation: schweben var(--d, 7s) ease-in-out infinite alternate; animation-delay: var(--v, 0s); }
 @keyframes schweben {
@@ -104,28 +116,8 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 /* Rasterkreis */
 .raster { width: var(--g); aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle, var(--schwarz) 32%, transparent 36%) 0 0 / 14px 14px; opacity: .75; }
-/* Bänder */
-.band { width: var(--b); height: var(--h); border: 4px solid var(--schwarz); }
-.band.streifen { background: repeating-linear-gradient(90deg, var(--schwarz) 0 22px, var(--weiss) 22px 44px); }
-.band.schach { background: conic-gradient(var(--schwarz) 25%, var(--weiss) 0 50%, var(--schwarz) 0 75%, var(--weiss) 0) 0 0 / 30px 30px; }
-.band.farbe { background: var(--hell); }
 /* Splitter */
 .splitter { width: var(--g); aspect-ratio: 1; background: var(--f, var(--weiss)); clip-path: polygon(0 0, 100% 30%, 20% 100%); }
-/* Zeitungsbuchstaben-Schnipsel */
-.schnipsel { white-space: nowrap; padding: .15em .3em; background: var(--weiss); border: 3px solid var(--schwarz);
-  box-shadow: 6px 6px 0 var(--schwarz); font-size: var(--g); line-height: 1; }
-.schnipsel.dunkel { background: var(--schwarz); border-color: var(--weiss); box-shadow: 6px 6px 0 var(--weiss); }
-.buchstabe { display: inline-block; padding: 0 .08em; margin: 0 .02em; line-height: 1.1; }
-
-/* Maschendrahtzaun hinter der Figur: Farbe folgt dem Menüpunkt */
-.zaun {
-  inset: -10%; z-index: 2; pointer-events: none;
-  background: var(--hell); opacity: .35;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg stroke='%23000' stroke-width='5' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='50' cy='50' r='6'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='100' cy='0' r='6'/%3E%3Ccircle cx='0' cy='100' r='6'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100px 100px;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg stroke='%23000' stroke-width='5' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='50' cy='50' r='6'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='100' cy='0' r='6'/%3E%3Ccircle cx='0' cy='100' r='6'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100px 100px;
-  transform: rotate(-6deg) scaleY(1.35);
-}
-
 .blitz { /* weißer Streifen huscht beim Wechsel durchs Bild */
   z-index: 4; top: -20%; bottom: -20%; left: 0; width: 7vw;
   background: var(--weiss); opacity: 0; transform: translateX(-20vw) skewX(-24deg);
@@ -137,20 +129,23 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 }
 
 /* ---------- Name oben links ---------- */
-.kopf { z-index: 5; left: 3.5vw; top: 4vh; transform: rotate(-6deg); }
-.kopf h1 {
-  font-family: var(--titel); font-weight: 400; font-size: clamp(34px, 4.6vw, 72px); line-height: .88;
-  color: var(--weiss); text-shadow: 4px 4px 0 var(--schwarz), -2px -2px 0 var(--schwarz), 2px -2px 0 var(--schwarz), -2px 2px 0 var(--schwarz);
-}
-.etikett {
-  display: inline-block; margin-top: 8px; padding: 2px 12px;
-  background: var(--schwarz); color: var(--hell); font-family: var(--schmal); font-size: clamp(14px, 1.4vw, 22px);
-  letter-spacing: 3px; transform: skewX(-14deg);
-}
+.kopf { z-index: 5; left: 2.5vw; top: 5.5vh; transform: rotate(-4deg); transform-origin: left center; }
+/* Name im Stil des „COMMAND“-Schriftzugs: weiße Blockbuchstaben mit dicker schwarzer Kontur,
+   gemischte Größen und Groß-/Kleinschreibung, einzelne Buchstaben im hellen Kasten */
+.kopf h1 { font-weight: 400; font-size: clamp(34px, 5vw, 80px); line-height: 1; white-space: nowrap; }
+.p5-name { display: inline-flex; align-items: center; }
+.p5-name > span { display: inline-block; color: #f5f3ee; margin: 0 -.02em;
+  -webkit-text-stroke: .11em var(--schwarz); paint-order: stroke fill;
+  text-shadow: .06em .07em 0 var(--schwarz);
+  font-size: calc(var(--ds, 1) * 1em); transform: translateY(var(--dy, 0)) rotate(var(--dr, 0deg)); }
+.p5-name > .kasten { background: #f5f3ee; color: var(--schwarz); -webkit-text-stroke: 0; text-shadow: none;
+  padding: 0 .08em; line-height: .95; outline: .07em solid var(--schwarz); box-shadow: .08em .08em 0 var(--schwarz); margin: 0 .06em; }
+.p5-name > .luecke { width: .32em; }
 
 /* ---------- Menü: Erpresserbrief-Schrift wie im Spiel ---------- */
 /* Ebene 9: über Figur, Collage, Stern und Fußzeile – nur Inhaltsseiten (10) und Übergang (20) liegen höher */
-.menue { z-index: 9; left: 1vw; top: 25vh; width: 60vw; font-size: clamp(44px, min(6.6vw, 10.6vh), 118px); }
+/* groß und über den linken Rand hinaus: die Spitzen der Sichel laufen aus dem Bild */
+.menue { z-index: 9; left: -3.5vw; top: 21vh; width: 68vw; font-size: clamp(48px, min(7.8vw, 11.8vh), 140px); }
 .menue ul { list-style: none; }
 .menue li { margin-top: -.1em; transform: translateX(var(--bogen-x, 0)) rotate(var(--bogen-r, 0deg)); transform-origin: left center; }
 /* Sichel nach rechts gewölbt: Mitte ganz rechts, Spitzen oben und unten links, Wörter fächern mit */
@@ -209,33 +204,6 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
   55%  { transform: translateX(.45em) rotate(1deg) scale(1.22); }
   100% { transform: translateX(.28em) rotate(-3deg) scale(1.12); }
 }
-
-/* ---------- Comic-Stern mit Titel ---------- */
-.stern {
-  z-index: 5; left: 41vw; bottom: 3vh; width: clamp(130px, 12vw, 200px); aspect-ratio: 1;
-  display: grid; place-items: center; background: var(--schwarz);
-  clip-path: polygon(50% 0, 58% 14%, 72% 4%, 74% 20%, 92% 16%, 86% 32%, 100% 40%, 88% 52%, 98% 66%, 82% 70%, 84% 88%, 68% 82%, 58% 100%, 48% 86%, 34% 98%, 30% 82%, 12% 88%, 16% 70%, 0 62%, 12% 50%, 2% 36%, 18% 30%, 14% 12%, 32% 16%, 38% 0);
-  transform: rotate(-10deg);
-}
-.stern-text {
-  font-family: var(--titel); font-size: clamp(26px, 3vw, 48px); line-height: .86; text-align: center;
-  color: var(--hell); transform: rotate(4deg) skewX(-6deg);
-}
-.stern.neu { animation: plopp .4s var(--federn); }
-@keyframes plopp {
-  0%   { transform: rotate(-40deg) scale(.2); }
-  70%  { transform: rotate(-4deg)  scale(1.12); }
-  100% { transform: rotate(-10deg) scale(1); }
-}
-
-/* ---------- Info unten rechts ---------- */
-.info { z-index: 5; right: 3vw; bottom: 9vh; text-align: right; transform: rotate(-4deg); }
-.frage { display: inline-block; font-family: var(--schmal); font-size: clamp(18px, 1.9vw, 30px); color: var(--hell);
-  background: var(--schwarz); padding: 0 12px; transform: skewX(-12deg); }
-.antwort { margin-top: 6px; padding: 4px 18px; background: var(--schwarz); border-bottom: 4px solid var(--weiss);
-  font-family: var(--titel); font-size: clamp(22px, 2.8vw, 46px); line-height: 1.1; }
-.info.neu { animation: infoRein .35s var(--federn); }
-@keyframes infoRein { from { transform: translateX(10vw) rotate(-4deg); opacity: 0; } }
 
 .tasten { z-index: 5; right: 3vw; bottom: 2.5vh; font-family: var(--schmal); font-size: 16px; letter-spacing: 1px;
   background: var(--schwarz); padding: 3px 12px; transform: skewX(-12deg); }
@@ -316,6 +284,15 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 .steckbrief dt:nth-of-type(even) { background: #f5f3ee; transform: rotate(1.5deg); }
 .steckbrief dd { border-bottom: 2px dashed #333; padding-bottom: 8px; }
 
+/* Schlafende ASCII-Katze bei Freizeit: heller Papierschnipsel mit Klebestreifen */
+.ascii-katze { position: relative; width: min(100%, 420px); margin: 18px 0 10px 6px; padding: 10px 10px 4px;
+  background: #f5f3ee; box-shadow: 7px 7px 0 var(--farbe); transform: rotate(1.8deg); }
+.ascii-katze::before { content: ""; position: absolute; top: -11px; left: 18%; width: 80px; height: 22px;
+  background: rgba(255,255,255,.55); transform: rotate(-5deg); clip-path: polygon(0 10%, 100% 0, 97% 100%, 3% 88%); }
+.ascii-katze video { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+.ascii-katze figcaption { position: absolute; right: -8px; bottom: -12px; font-family: "Alfa Slab One", var(--titel); font-size: 14px;
+  color: #f5f3ee; background: var(--schwarz); padding: 1px 9px; transform: rotate(-4deg); box-shadow: 3px 3px 0 var(--farbe); }
+
 /* Etiketten: jede in anderer Schrift, wie ausgeschnitten */
 .tags { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 .tags span { font-family: "Bebas Neue", var(--schmal); font-size: 18px; letter-spacing: 1px; padding: 1px 10px;
@@ -385,12 +362,11 @@ button:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
 
 /* ---------- Handy ---------- */
 @media (max-width: 800px) {
-  .menue { top: auto; bottom: 5vh; left: 1vw; width: 96vw; font-size: clamp(34px, 11.5vw, 56px); }
+  .menue { top: auto; bottom: 5vh; left: -2vw; width: 96vw; font-size: clamp(34px, 11.5vw, 56px); }
   .menue li:nth-child(1), .menue li:nth-child(5) { --bogen-x: 0; }
   .menue li:nth-child(2), .menue li:nth-child(4) { --bogen-x: .45em; }
   .menue li:nth-child(3) { --bogen-x: .8em; }
-  .stern, .info, .tasten { display: none; }
-  .riesenwort { top: 30%; left: 8vw; font-size: 34vw; }
+  .tasten { display: none; }
   .figur { height: 58vh; right: -4vw; bottom: 36vh; }
   .collage { transform: scale(.8); transform-origin: 100% 0; }
   .kopf { top: 3vh; }
