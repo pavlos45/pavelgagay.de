@@ -1,0 +1,8 @@
+.DS_Store
+.claude/
+# große Rohdateien, nur lokal
+*.mp4
+Hintergrundbild_unscharf.JPG
+gan-harness/
+# Spiel-Sprite-Sheets (nur lokal, nie veröffentlichen)
+PlayStation 3 - Persona 5 - *.png
