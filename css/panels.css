@@ -1,0 +1,113 @@
+/* Screen 2: Inhalts-Panels (Entwurf freigegeben 2026-12-09, Vorlage: "Screen 2/entwurf.html").
+   Greift nur, wenn js/panels.js läuft (html.panels); ohne JavaScript bleibt die Seite eine normale Textseite.
+   Farben und Schriften aus css/ebene2.css. */
+main { z-index: 2; } /* Panels über Kopf und Fuß */
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+html.panels main > section { display: none; }
+html.panels main > section.offen { display: block; }
+body.panel-offen { overflow: hidden; }
+
+.panel { position: fixed; inset: 0; z-index: 10; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; /* gekippte Papiere ragen sonst über den Rand */ color: var(--weiss);
+  font: 1rem/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+/* schwarze, schräg gerissene Fläche; roter Streifen dahinter (nur Deko, kein Text auf Rot) */
+/* Papier und Streifen sind echte Elemente (js/panels.js), damit GSAP sie per transform auf der GPU schiebt */
+.panel > .flaeche, .panel > .streifen { position: fixed; inset: 0; pointer-events: none; }
+.panel > .flaeche { z-index: -1; background: var(--schwarz);
+  clip-path: polygon(34% 0, 100% 0, 100% 100%, 22% 100%, 25% 82%, 23% 61%, 28% 38%, 27% 17%); }
+.panel > .streifen { z-index: -2; background: var(--akzent);
+  clip-path: polygon(31% 0, 36% 0, 25% 100%, 19% 100%, 22% 80%, 20% 58%, 25% 37%, 24% 15%); }
+
+.panel .inhalt { margin-left: 34%; padding: 4.5rem 4vw 7rem 3vw; max-width: 60rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 2.4rem 2rem; align-items: start; }
+.panel .inhalt > :not(article) { grid-column: 1 / -1; } /* nur Karten stehen nebeneinander */
+
+/* Kopf: Nummer wie der Zähler (Kasten, −4°), Titel im Erpresserbrief-Stil, springt beim Öffnen einmal */
+.panel .kopf { display: flex; align-items: center; gap: 1.4rem; margin-bottom: .2rem; }
+.panel .nummer { display: flex; padding: .35rem .55rem; background: #f8f9f7; border: .3rem solid #010101; rotate: -4deg;
+  box-shadow: .45rem .45rem 0 var(--akzent); }
+.panel .nummer img { width: 2.2rem; height: 5.2rem; object-fit: contain; filter: brightness(0); }
+.panel .titel { margin: 0; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; rotate: -3deg; outline: none; }
+.panel .titel .woerter { display: inline-flex; align-items: center; padding: .08em .18em; background: var(--schwarz);
+  filter: drop-shadow(.06em .06em 0 var(--akzent)); }
+.panel .titel .bs { display: inline-block; color: var(--weiss); margin: 0 -.015em;
+  transform: translateY(var(--dy, 0)) rotate(var(--dr, 0deg)) scale(var(--ds, 1)); text-shadow: .045em .045em 0 var(--schwarz); }
+.panel .titel .bs.kasten { background: var(--weiss); color: var(--schwarz); padding: 0 .06em; text-shadow: none;
+  box-shadow: .05em .05em 0 var(--schwarz); line-height: .95; }
+/* Titel-Pop, Einflug und Abgang: js/panels.js (GSAP) */
+
+/* Fließtext direkt im Panel: Creme auf Schwarz */
+.panel .inhalt > p { margin: 0; max-width: 40rem; font-size: 1.05rem; }
+.panel .inhalt > p:first-of-type { font: 1.5rem/1.25 'Archivo Black', sans-serif; text-transform: uppercase; color: var(--hover-schrift); }
+.panel a { color: inherit; text-decoration-color: var(--tuerkis); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.panel a:focus-visible { outline: 3px solid var(--tuerkis); outline-offset: 3px; }
+
+/* Zwischenüberschrift (Steckbrief, Sprachen, Zertifikate) */
+.panel .inhalt > h3 { margin: 1rem 0 -1rem; justify-self: start; font: 1.9rem/1 'Anton', sans-serif; text-transform: uppercase;
+  padding: .15rem .5rem; background: var(--weiss); color: var(--schwarz); rotate: -2deg; box-shadow: .35rem .35rem 0 var(--akzent); }
+
+/* Papier: Karten, Steckbrief, Lebenslauf-Stationen – cremefarbene Schnipsel mit Klebestreifen und rotem Versatzschatten */
+/* Schatten am Element, gerissenes Papier als eigene Ebene dahinter (::before): clip-path am selben Element
+   würde den drop-shadow wegschneiden. */
+.panel article, .panel dl, .panel ol > li { position: relative; isolation: isolate; margin: 0; padding: 1.6rem 1.4rem 1.3rem;
+  color: var(--schwarz); rotate: -1.5deg; filter: drop-shadow(.5rem .5rem 0 var(--akzent)); }
+.panel article::before, .panel dl::before, .panel ol > li::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--weiss);
+  clip-path: polygon(0 2%, 9% 0, 37% 1.5%, 61% 0, 88% 1%, 100% 0, 99% 34%, 100% 71%, 98.5% 100%, 70% 98.5%, 42% 100%, 13% 98.5%, 0 100%, 1% 63%); }
+.panel article:nth-of-type(even), .panel ol > li:nth-child(even) { rotate: 1.2deg; }
+.panel article:nth-of-type(3n) { rotate: -.6deg; }
+/* Klebestreifen oben auf Karten und Lebenslauf-Stationen */
+.panel article::after, .panel ol > li::after { content: ""; position: absolute; top: -.7rem; left: 50%; width: 5.5rem; height: 1.5rem;
+  translate: -50% 0; rotate: -4deg; background: var(--hover-schrift); opacity: .85; }
+
+.panel article h3, .panel ol h3 { margin: 0 0 .3rem; font: 1.65rem/1.05 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+.panel article h3::first-letter, .panel ol h3::first-letter { font-family: 'Abril Fatface', serif; font-size: 1.25em; }
+.panel article h3 + p, .panel ol time { display: inline-block; margin: 0 0 .8rem; padding: .2rem .45rem; rotate: -1deg;
+  font: .8rem/1.2 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: .06em; background: var(--schwarz); color: var(--weiss); }
+.panel article p, .panel ol p { margin: 0 0 1rem; }
+
+/* Tags in Karten: jede in anderer Schrift und Machart */
+.panel article ul { display: flex; flex-wrap: wrap; gap: .5rem .6rem; list-style: none; margin: 0; padding: 0; }
+.panel article li { font-size: 1rem; line-height: 1; padding: .3rem .5rem; }
+.panel article li:nth-child(3n+1) { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; background: var(--schwarz); color: var(--weiss); rotate: -2deg; }
+.panel article li:nth-child(3n+2) { font-family: 'Alfa Slab One', serif; background: var(--weiss); border: 2px solid var(--schwarz);
+  box-shadow: .2rem .2rem 0 var(--akzent); rotate: 1.5deg; }
+.panel article li:nth-child(3n) { font-family: 'Playfair Display', serif; font-weight: 900; background: var(--schwarz); color: var(--tuerkis); rotate: -1deg; }
+
+/* Steckbrief / Sprachen: Begriff als schwarzes Etikett, Wert lesbar daneben */
+.panel dl { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1rem; align-items: baseline; max-width: 40rem; }
+.panel dt { font: 1.15rem/1 'Bebas Neue', sans-serif; letter-spacing: .04em; padding: .2rem .45rem; background: var(--schwarz); color: var(--weiss); justify-self: start; }
+.panel dd { margin: 0; }
+
+/* Lebenslauf: Stationen als Papierstreifen untereinander */
+.panel .inhalt > ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
+.panel ol > li ul { margin: 0; padding-left: 1.2rem; }
+.panel ol > li ul li::marker { color: var(--akzent); }
+
+/* Listen direkt im Panel (Zertifikate, Kontakt): Zeilen auf schwarzem Grund mit rotem Strich */
+.panel .inhalt > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; max-width: 40rem; }
+.panel .inhalt > ul > li { padding: .55rem .9rem; border-left: .4rem solid var(--akzent); background: #1a1a1a; }
+
+/* PDF-Download und E-Mail als Knopf */
+.panel a[download], .panel a[href^="mailto:"] { display: inline-block; padding: .4rem .8rem; background: var(--weiss); color: var(--schwarz);
+  font: 1.05rem/1.1 'Archivo Black', sans-serif; text-decoration: none; rotate: -1.5deg; box-shadow: .3rem .3rem 0 var(--akzent); }
+.panel a[download]:hover, .panel a[href^="mailto:"]:hover { background: var(--hover-schrift); }
+
+/* Zurück wie die Tastenhinweise unten rechts im Spiel */
+.panel .zurueck { position: fixed; right: 2.2vw; bottom: 2.2vh; z-index: 11; display: flex; align-items: center; gap: .5rem;
+  padding: .45rem .9rem .45rem .5rem; background: var(--weiss); color: var(--schwarz); text-decoration: none;
+  font: 1.15rem/1 'Archivo Black', sans-serif; text-transform: uppercase; rotate: -2deg; box-shadow: .3rem .3rem 0 var(--schwarz); }
+.panel .zurueck kbd { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--schwarz);
+  color: var(--weiss); font: .72rem/1 'Archivo Black', sans-serif; }
+.panel .zurueck:hover, .panel .zurueck:focus-visible { background: var(--hover-schrift); outline: 3px solid var(--tuerkis); outline-offset: 3px; }
+
+/* Handy: Panel über die ganze Breite */
+@media (max-width: 760px) {
+  .panel > .flaeche { clip-path: none; }
+  .panel > .streifen { display: none; }
+  .panel .inhalt { margin-left: 0; padding: 2.5rem 1.4rem 7rem; }
+  .panel .nummer img { width: 1.6rem; height: 3.8rem; }
+  .panel dl { grid-template-columns: 1fr; gap: .3rem; }
+  .panel dd { margin-bottom: .5rem; }
+}
+

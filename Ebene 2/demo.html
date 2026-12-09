@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ebene 2 – Demo Hauptmenü</title>
+<!-- Nutzt dieselben Dateien wie index.html: css/ebene1.css, css/ebene2.css, js/ebene2.js -->
+<link rel="stylesheet" href="../css/ebene1.css">
+<link rel="stylesheet" href="../css/ebene2.css">
+<!-- Ebene 1 wie in index.html (Sterne hier ohne Bewegung) -->
+<div class="buehne" aria-hidden="true">
+  <img class="rot" src="../img/hintergrund-rot.jpg" alt="">
+  <div class="sterne-rand"></div>
+  <div class="sterne"><img src="../sterne.svg" alt=""></div>
+  <div class="schnitt-rand"></div>
+  <div class="zaehler"><img src="../img/zaehler/0.png" alt=""><img src="../img/zaehler/1.png" alt=""></div>
+  <img class="joker" src="../img/joker-hand.png" alt="">
+</div>
+<nav class="menue" aria-label="Hauptmenü">
+  <ul>
+    <li><a href="#ueber-mich"><span class="text">Über mich</span></a></li>
+    <li><a href="#projekte"><span class="text">Projekte</span></a></li>
+    <li><a href="#skills"><span class="text">Skills</span></a></li>
+    <li><a href="#lebenslauf"><span class="text">Lebenslauf</span></a></li>
+    <li><a href="#kontakt"><span class="text">Kontakt</span></a></li>
+  </ul>
+</nav>
+<script src="../js/ebene2.js"></script>
+<script>
+document.addEventListener('menue-gewaehlt', e => console.log('gewählt:', e.detail));
+// Zähler (Ebene 1) springt mit der Auswahl: harter Schnitt ohne Animation, wie im Video.
+const ziffern = document.querySelectorAll('.zaehler img');
+document.addEventListener('menue-auswahl', e => {
+  const s = String(e.detail).padStart(2, '0');
+  ziffern.forEach((img, i) => { img.src = `../img/zaehler/${s[i]}.png`; });
+});
+</script>
+</html>

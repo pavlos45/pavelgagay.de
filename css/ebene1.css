@@ -1,0 +1,64 @@
+/* Ebene 1: Hintergrund. Alle Maße im 1280×720-Raster der Referenz (siehe design/stil-regeln.md). */
+html, body { margin: 0; background: #570002; }
+
+/* Welcher Punkt der Bühne (in % der Breite) in der Fenstermitte steht. Im Hochformat wird die Bühne stark beschnitten:
+   dort die Hand mit dem Menü (x ≈ 560 von 1280) statt der Bildmitte zeigen. Alle Bühnen nutzen diesen Wert, damit sie deckungsgleich bleiben. */
+:root { --buehne-fokus: 50%; }
+@media (orientation: portrait) { :root { --buehne-fokus: 43.75%; } }
+
+.buehne {
+  position: fixed;
+  top: 50%; left: 50%;
+  width: max(100vw, 177.78vh);
+  height: max(56.25vw, 100vh);
+  transform: translate(calc(-1 * var(--buehne-fokus)), -50%);
+  overflow: hidden;
+  container-type: size;
+  z-index: 0;
+  pointer-events: none;
+}
+.buehne > * { position: absolute; }
+
+.rot { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Sternfläche: Kante hinter dem Joker. Ränder grau wie im Video (#d5d6d5), nicht weiß. */
+.sterne-rand, .sterne, .schnitt-rand { inset: 0; }
+.sterne-rand, .schnitt-rand { background: #d5d6d5; }
+/* Oben beginnt die Fläche direkt an der rechten Kante des Mittelfingers (≈ x 762) und läuft hinter Finger und Kopf. */
+.sterne-rand { clip-path: polygon(58.91% 0, 100% 0, 100% 100%, 96.88% 100%, 72.66% 50%, 66.41% 25%, 58.75% 12.5%, 57.58% 6.94%); }
+.sterne { overflow: hidden; clip-path: polygon(59.53% 0, 100% 0, 100% 100%, 97.66% 100%, 73.44% 50%, 67.19% 25%, 59.38% 12.5%, 58.20% 6.94%); }
+/* Unten rechts schneidet die Sternfläche den Mantel ab: gerissener grauer Rand, ≈ 24 px breit,
+   Verlauf (1055,465) → (1244,720) aus dem Video. Linke Kante = Joker-clip-path. */
+.schnitt-rand { clip-path: polygon(79.30% 45.00%, 78.28% 53.47%, 78.59% 56.25%, 80.70% 59.03%, 81.72% 61.81%, 82.11% 64.58%, 83.83% 67.36%, 84.38% 70.14%, 85.78% 73.33%, 87.81% 76.39%, 87.89% 78.06%, 89.22% 79.86%, 90.39% 81.67%, 90.86% 83.33%, 92.73% 85.28%, 93.05% 87.22%, 93.12% 88.89%, 94.38% 90.28%, 94.30% 92.08%, 95.16% 93.89%, 96.25% 95.56%, 95.70% 97.22%, 96.64% 98.61%, 97.19% 100.00%, 97.81% 101.94%, 99.69% 101.94%, 99.06% 100.00%, 98.83% 98.61%, 97.81% 97.22%, 97.11% 95.56%, 97.42% 93.89%, 96.88% 92.08%, 95.47% 90.28%, 95.31% 88.89%, 95.31% 87.22%, 93.83% 85.28%, 92.81% 83.33%, 92.66% 81.67%, 91.33% 79.86%, 89.53% 78.06%, 88.98% 76.39%, 88.20% 73.33%, 86.56% 70.14%, 85.23% 67.36%, 84.38% 64.58%, 83.44% 61.81%, 82.19% 59.03%, 80.86% 56.25%, 79.92% 53.47%, 81.17% 45.00%); }
+/* Leistung: eigene Grafikebene (will-change), sonst rastert der Browser die SVG in jedem Frame neu.
+   Größer angelegt (×1,2544 um dieselbe Mitte, war 57.03/−20.14/78.125/138.89) und von 1/1,2544 auf 1 skaliert (js/menue.js):
+   so wird sie einmal in voller Auflösung gerastert und beim Wachsen nicht unscharf. */
+.sterne img {
+  position: absolute;
+  left: 47.09%; top: -37.81%;
+  width: 98.00%; height: 174.22%;
+  transform: scale(.7972); /* Ruhezustand = alte Größe (ohne Animation, reduzierte Bewegung) */
+  will-change: transform;
+}
+
+/* Weiß im Video ≈ #d0d0d0, Sprite ≈ #f6fbf8 → 0,84 */
+/* clip-path = dieselbe Schnittkante wie .schnitt-rand, umgerechnet ins Sprite (906×805 ab 380/−3) */
+.joker {
+  left: 29.69%; top: -0.42%; width: 70.78%;
+  filter: brightness(.84);
+  will-change: transform; /* eigene Ebene: Filter wird einmal berechnet, nicht bei jedem Stern-Frame neu */
+  clip-path: polygon(0 0, 100% 0, 100% 40.62%, 70.09% 40.62%, 68.65% 48.20%, 69.09% 50.68%, 72.08% 53.17%, 73.51% 55.65%, 74.06% 58.14%, 76.49% 60.62%, 77.26% 63.11%, 79.25% 65.96%, 82.12% 68.70%, 82.23% 70.19%, 84.11% 71.80%, 85.76% 73.42%, 86.42% 74.91%, 89.07% 76.65%, 89.51% 78.39%, 89.62% 79.88%, 91.39% 81.12%, 91.28% 82.73%, 92.49% 84.35%, 94.04% 85.84%, 93.27% 87.33%, 94.59% 88.57%, 95.36% 89.81%, 96.25% 91.55%, 100% 100%, 0 100%);
+}
+
+/* Zähler (Nutzerwunsch): nur die Ziffern-Sprites in einer einfachen schwarz-weißen Box.
+   Wechsel ohne Animation (harter Schnitt in 1 Frame, wie im Video). */
+.zaehler {
+  left: 76.5%; top: 44%;
+  display: flex;
+  padding: 1.2cqh 1.8cqh;
+  background: #f8f9f7;
+  border: .8cqh solid #010101;
+  transform: rotate(-4deg);
+}
+/* feste Zellbreite, damit die Box beim Zahlwechsel nicht springt */
+.zaehler img { width: 7.5cqh; height: 18cqh; object-fit: contain; filter: brightness(0); }

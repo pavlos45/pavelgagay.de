@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen 2 – Entwurf Inhalts-Panel (Projekte)</title>
+<!-- ENTWURF, statisch: zeigt nur das Aussehen eines geöffneten Panels. Öffnen/Schließen kommt nach Freigabe. -->
+<link rel="stylesheet" href="../css/ebene1.css">
+<link rel="stylesheet" href="../css/ebene2.css"><!-- nur für Schriften und Farbvariablen -->
+<style>
+  body { overflow: hidden; }
+  .unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Panel: liegt über der Bühne, scrollt selbst. Links bleibt Jokers Hand sichtbar, rechts schwarzes Papier. */
+  .panel { position: fixed; inset: 0; z-index: 10; overflow-y: auto; overscroll-behavior: contain; }
+  /* schwarze, schräg gerissene Fläche; roter Streifen dahinter versetzt (nur Deko, kein Text auf Rot) */
+  .panel::before, .panel::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+  .panel::after { z-index: -1; background: var(--schwarz);
+    clip-path: polygon(34% 0, 100% 0, 100% 100%, 22% 100%, 25% 82%, 23% 61%, 28% 38%, 27% 17%); }
+  .panel::before { z-index: -2; background: var(--akzent);
+    clip-path: polygon(31% 0, 36% 0, 25% 100%, 19% 100%, 22% 80%, 20% 58%, 25% 37%, 24% 15%); }
+
+  .inhalt { margin-left: 34%; padding: 4.5rem 4vw 6rem 3vw; max-width: 60rem; }
+
+  /* Kopf: Nummer wie der Zähler (Kasten, −4°) und Titel im Erpresserbrief-Stil */
+  .kopf { display: flex; align-items: center; gap: 1.4rem; margin-bottom: 2.6rem; }
+  .nummer { display: flex; padding: .35rem .55rem; background: #f8f9f7; border: .3rem solid #010101; rotate: -4deg;
+    box-shadow: .45rem .45rem 0 var(--akzent); }
+  .nummer img { width: 2.2rem; height: 5.2rem; object-fit: contain; filter: brightness(0); }
+  .titel { margin: 0; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; rotate: -3deg; }
+  .titel .woerter { display: inline-flex; align-items: center; padding: .08em .18em; background: var(--schwarz);
+    filter: drop-shadow(.06em .06em 0 var(--akzent)); }
+
+  /* Projektkarten: cremefarbene Papierschnipsel mit Klebestreifen, harter roter Versatzschatten, abwechselnd gekippt */
+  .karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 2.4rem 2rem; list-style: none; margin: 0; padding: 0; }
+  .projekt { position: relative; rotate: -1.5deg; filter: drop-shadow(.5rem .5rem 0 var(--akzent)); }
+  .projekt:nth-child(even) { rotate: 1.2deg; }
+  .projekt:nth-child(3n) { rotate: -.6deg; }
+  .papier { padding: 1.6rem 1.4rem 1.3rem; background: var(--weiss); color: var(--schwarz);
+    clip-path: polygon(0 2%, 9% 0, 37% 1.5%, 61% 0, 88% 1%, 100% 0, 99% 34%, 100% 71%, 98.5% 100%, 70% 98.5%, 42% 100%, 13% 98.5%, 0 100%, 1% 63%); }
+  .projekt::before { content: ""; position: absolute; z-index: 1; top: -.7rem; left: 50%; width: 5.5rem; height: 1.5rem;
+    translate: -50% 0; rotate: -4deg; background: var(--hover-schrift); opacity: .85; }
+  .projekt h3 { margin: 0 0 .25rem; font: 1.65rem/1.05 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+  .projekt h3::first-letter { font-family: 'Abril Fatface', serif; font-size: 1.25em; }
+  .meta { margin: 0 0 .8rem; font: .8rem/1.2 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: .06em;
+    display: inline-block; padding: .2rem .45rem; background: var(--schwarz); color: var(--weiss); rotate: -1deg; }
+  .papier > p:not(.meta) { margin: 0 0 1rem; font: 1rem/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+
+  /* Tags: jede in anderer Schrift und Machart */
+  .tags { display: flex; flex-wrap: wrap; gap: .5rem .6rem; list-style: none; margin: 0; padding: 0; }
+  .tags li { font-size: 1rem; line-height: 1; padding: .3rem .5rem; }
+  .tags li:nth-child(3n+1) { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; background: var(--schwarz); color: var(--weiss); rotate: -2deg; }
+  .tags li:nth-child(3n+2) { font-family: 'Alfa Slab One', serif; background: var(--weiss); border: 2px solid var(--schwarz);
+    box-shadow: .2rem .2rem 0 var(--akzent); rotate: 1.5deg; }
+  .tags li:nth-child(3n)   { font-family: 'Playfair Display', serif; font-weight: 900; background: var(--schwarz); color: var(--tuerkis); rotate: -1deg; }
+
+  /* Zurück wie die Tastenhinweise unten rechts im Spiel */
+  .zurueck { position: fixed; right: 2.2vw; bottom: 2.2vh; z-index: 11; display: flex; align-items: center; gap: .5rem;
+    padding: .45rem .9rem .45rem .5rem; background: var(--weiss); color: var(--schwarz); text-decoration: none;
+    font: 1.15rem/1 'Archivo Black', sans-serif; text-transform: uppercase; rotate: -2deg; box-shadow: .3rem .3rem 0 var(--schwarz); }
+  .zurueck kbd { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--schwarz);
+    color: var(--weiss); font: .72rem/1 'Archivo Black', sans-serif; }
+  .zurueck:hover, .zurueck:focus-visible { background: var(--hover-schrift); outline: 3px solid var(--tuerkis); outline-offset: 3px; }
+
+  /* Handy: Panel über die ganze Breite, Hand verschwindet dahinter */
+  @media (max-width: 760px) {
+    .panel::after { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+    .panel::before { display: none; }
+    .inhalt { margin-left: 0; padding: 2.5rem 1.4rem 6rem; }
+    .nummer img { width: 1.6rem; height: 3.8rem; }
+  }
+
+  /* Buchstaben des Titels: wie .menue .bs in ebene2.css (dort an .menue gebunden) */
+  .titel .bs { display: inline-block; color: var(--weiss); margin: 0 -.015em; transform: rotate(var(--dr, 0deg)) scale(var(--ds, 1));
+    text-shadow: .045em .045em 0 var(--schwarz); }
+  .titel .bs.kasten { background: var(--weiss); color: var(--schwarz); padding: 0 .06em; text-shadow: none;
+    box-shadow: .05em .05em 0 var(--schwarz); line-height: .95; }
+</style>
+
+<div class="buehne" aria-hidden="true">
+  <img class="rot" src="../img/hintergrund-rot.jpg" alt="">
+  <div class="sterne-rand"></div>
+  <div class="sterne"><img src="../sterne.svg" alt=""></div>
+  <div class="schnitt-rand"></div>
+  <img class="joker" src="../img/joker-hand.png" alt="">
+</div>
+
+<section class="panel" aria-labelledby="p-titel">
+  <div class="inhalt">
+    <header class="kopf">
+      <div class="nummer" aria-hidden="true"><img src="../img/zaehler/0.png" alt=""><img src="../img/zaehler/2.png" alt=""></div>
+      <h2 class="titel" id="p-titel" data-brief="Projekte">Projekte</h2>
+    </header>
+
+    <ul class="karten">
+      <li class="projekt"><article class="papier">
+        <h3>Innovationswerkstatt</h3><p class="meta">TU Berlin · 2026</p>
+        <p>Vier Wochen Intensivseminar: Wie gewinnt ein Premium-Automobilhersteller jüngere, auch preissensitive Zielgruppen?
+          Im Team haben wir Markt und Wettbewerb analysiert, Personas entwickelt und Angebots- und Kommunikationskonzepte
+          entlang der Customer Journey dem Projektpartner präsentiert.</p>
+        <ul class="tags"><li>Marktforschung</li><li>Personas</li><li>Customer Journey</li><li>Präsentation</li></ul>
+      </article></li>
+      <li class="projekt"><article class="papier">
+        <h3>Montage standardisieren</h3><p class="meta">Inline Hydraulik · 2026</p>
+        <p>Im Praktikum Montagevarianten per Nutzwertanalyse bewertet, Montageanleitungen überarbeitet, Montagevideos
+          produziert und Prüf-Checklisten für die Qualitätssicherung entwickelt.</p>
+        <ul class="tags"><li>Nutzwertanalyse</li><li>Video</li><li>Dokumentation</li><li>Qualitätssicherung</li></ul>
+      </article></li>
+      <li class="projekt"><article class="papier">
+        <h3>FPV-Drohnen</h3><p class="meta">Eigenbau</p>
+        <p>Drohnen selbst aufgebaut und gelötet, Firmware eingerichtet. Geflogen wird mit EU-Drohnenführerschein A1/A3.</p>
+        <ul class="tags"><li>Löten</li><li>Betaflight</li><li>ExpressLRS</li></ul>
+      </article></li>
+      <li class="projekt"><article class="papier">
+        <h3>Luftqualitäts-Messgerät</h3><p class="meta">Eigenbau</p>
+        <p>Ein Messgerät für die Luftqualität eigenständig gebaut und gelötet.</p>
+        <ul class="tags"><li>Elektronik</li><li>Löten</li></ul>
+      </article></li>
+      <li class="projekt"><article class="papier">
+        <h3>Heimnetz</h3><p class="meta">Eigenprojekt</p>
+        <p>Netzwerk mit Werbeblocker, VPN-Zugang und Fernzugriff selbst eingerichtet und betreut.</p>
+        <ul class="tags"><li>Pi-hole</li><li>VPN</li><li>SSH</li></ul>
+      </article></li>
+      <li class="projekt"><article class="papier">
+        <h3>iOS-Apps</h3><p class="meta">Eigenprojekt</p>
+        <p>Eigene Apps für iPhone entwickelt.</p>
+        <ul class="tags"><li>Swift</li><li>iOS</li></ul>
+      </article></li>
+    </ul>
+  </div>
+  <a class="zurueck" href="../index.html"><kbd>Esc</kbd>Zurück</a>
+</section>
+
+<script>
+// ENTWURF: Titel im Erpresserbrief-Stil, gleiche Machart wie das Hauptmenü (js/ebene2.js).
+// shortcut: hier kopiert statt geteilt; bei der echten Umsetzung bekommt ebene2.js eine gemeinsame Funktion dafür.
+(() => {
+  const h = document.querySelector('[data-brief]');
+  const text = h.dataset.brief;
+  const SCHRIFTEN = ['"Playfair Display"', '"Alfa Slab One"', '"Archivo Black"', '"Abril Fatface"', 'Anton', '"Bebas Neue"'];
+  let saat = 11;
+  const zufall = () => (saat = (saat * 9301 + 49297) % 233280) / 233280;
+  const w = document.createElement('span');
+  w.className = 'woerter';
+  w.setAttribute('aria-hidden', 'true');
+  [...text].forEach((z, i) => {
+    const b = document.createElement('span');
+    b.className = 'bs';
+    const gross = i === 0 || !'aceorstnmuk'.includes(z.toLowerCase()) || zufall() < 0.45;
+    b.textContent = gross ? z.toLocaleUpperCase('de') : z.toLocaleLowerCase('de');
+    const s = SCHRIFTEN[Math.floor(zufall() * SCHRIFTEN.length)];
+    b.style.fontFamily = s;
+    if (s === '"Playfair Display"') b.style.fontWeight = 900;
+    if (zufall() < 0.22 && i > 0) b.classList.add('kasten');
+    b.style.setProperty('--ds', (0.92 + zufall() * 0.17).toFixed(2));
+    b.style.setProperty('--dr', (zufall() * 8 - 4).toFixed(1) + 'deg');
+    w.append(b);
+  });
+  h.textContent = '';
+  const echt = document.createElement('span');
+  echt.className = 'unsichtbar';
+  echt.textContent = text;
+  h.append(echt, w);
+})();
+</script>
+</html>

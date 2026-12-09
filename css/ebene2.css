@@ -1,0 +1,107 @@
+/* Ebene 2: Erpresserbrief-Hauptmenü (Werte und Entscheidungen: design/stil-regeln.md).
+   Markup: <nav class="menue"><ul><li><a href="#abschnitt"><span class="text">…</span></a></li>…</ul></nav>, dazu js/ebene2.js.
+   Schriften liegen lokal in fonts/ (kein Google-Fonts-Abruf, Datenschutz). */
+@font-face { font-family: 'Anton'; src: url(../fonts/anton.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Abril Fatface'; src: url(../fonts/abril-fatface.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alfa Slab One'; src: url(../fonts/alfa-slab-one.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Archivo Black'; src: url(../fonts/archivo-black.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Bebas Neue'; src: url(../fonts/bebas-neue.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Playfair Display'; font-weight: 900; src: url(../fonts/playfair-display-black.woff2) format('woff2'); font-display: swap; }
+:root {
+  --schwarz: #0b0b0b;
+  --weiss: #f7f4ee;
+  --federn: cubic-bezier(.2, 1.5, .4, 1);
+  --zack: cubic-bezier(.7, 0, .3, 1);
+  --akzent: #fe022f; /* Hover-Rot aus dem Spiel (Nutzerwert) */
+  --tuerkis: #18fffd; /* Hover-Blau aus dem Spiel (Nutzerwert) */
+  --hover-schrift: #eafee4; /* Buchstaben beim Hover: Weiß → Beige (Nutzerwert) */
+}
+.menue a { font: inherit; color: inherit; text-decoration: none; cursor: pointer; }
+.menue a:focus-visible { outline: 3px dashed var(--weiss); outline-offset: 4px; }
+/* Bühne wie Ebene 1: festes 1280×720-Raster, füllt das Fenster (cover). Lagen unten sind 720p-Pixel aus dem Video. */
+.menue {
+  position: fixed; top: 50%; left: 50%; transform: translate(calc(-1 * var(--buehne-fokus, 50%)), -50%); /* deckungsgleich mit .buehne (ebene1.css) */
+  width: max(100vw, 177.78vh); height: max(56.25vw, 100vh);
+  container-type: size; pointer-events: none;
+  font-size: 5.6cqh; /* ≈ 35 px hohe Einträge bei 720p, wie im Spiel */
+}
+.menue ul { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; } /* beide Listen (echt + Schatten) liegen deckungsgleich auf der Bühne */
+/* Zu schmale Fenster: ebene2.js setzt --zoom < 1, das Menü schrumpft um seine Mitte (≈ 560/374 bei 720p) */
+.menue ul { scale: var(--zoom, 1); transform-origin: 43.75% 52%; }
+/* Rechtsbündige Treppe: jede Zeile 42 px tiefer und 24 px weiter links (Nutzerwunsch: gleichmäßig).
+   Block mittig auf der Hand (Schwerpunkt der hellen Handfläche ≈ 565/382 bei 720p).
+   x = rechte Wortkante, y = Zeilenmitte bei 720p. −.22em gleicht das rechte Button-Padding aus. */
+.menue li { --x: calc(700 - 24 * var(--n)); --y: calc(295 + 42 * var(--n));
+  position: absolute; right: calc(100% - var(--x) / 1280 * 100% - .22em); top: calc(var(--y) / 720 * 100%); translate: 0 -50%; }
+.menue li:nth-child(1) { --n: 0; }
+.menue li:nth-child(2) { --n: 1; }
+.menue li:nth-child(3) { --n: 2; }
+.menue li:nth-child(4) { --n: 3; }
+.menue li:nth-child(5) { --n: 4; }
+.menue li:has(.aktiv) { z-index: 1; }
+.menue a { pointer-events: auto; }
+.menue a {
+  position: relative; isolation: isolate; display: inline-block; padding: .06em .22em .1em;
+  font-size: 1em; line-height: 1; text-align: left;
+  transform: rotate(var(--neig, 0deg)); transition: transform .18s var(--federn);
+}
+/* Echter Text erst ausblenden, wenn ebene2.js die Deko-Buchstaben gebaut hat (ohne JS bleiben lesbare Links) */
+.menue.bereit .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.menue .woerter { position: relative; display: inline-flex; align-items: center; padding: .02em .1em .04em; white-space: nowrap; }
+/* Gemeinsamer schwarzer Hintergrund wie im Spiel: eine stumme Kopie der Liste (ebene2.js) liegt hinter der echten,
+   wird schwarz gefärbt und per Filter geweitet. So folgt das Schwarz den Buchstaben (kein Rechteck), alle Zeilen
+   verschmelzen zu einer Fläche, und die Hover-Balken der echten Liste liegen darüber, ohne eigene Kontur.
+   --kontur = Umriss um die Buchstaben, --fuge = zusätzliches Schwarz nach oben/unten, das die Zeilen verbindet. */
+.menue ul.schatten { --kontur: .1em; --fuge: .2em;
+  filter: brightness(0)
+    drop-shadow(var(--kontur) 0 0 #000) drop-shadow(calc(-1 * var(--kontur)) 0 0 #000)
+    drop-shadow(0 var(--kontur) 0 #000) drop-shadow(0 calc(-1 * var(--kontur)) 0 #000)
+    drop-shadow(0 var(--fuge) 0 #000) drop-shadow(0 calc(-1 * var(--fuge)) 0 #000); }
+/* Lückenlos (Nutzerwunsch): voller Balken hinter jedem Wort, etwas eingerückt, damit der Außenrand trotzdem den Buchstaben folgt.
+   Er füllt Wortabstände und Zwischenräume; mit --fuge wachsen die Zeilen ohne Spalt zusammen. */
+.menue ul.schatten .woerter::before { content: ""; position: absolute; inset: 28% .4em; background: #000; }
+.menue ul.schatten a { pointer-events: none; }
+.menue ul.schatten a::before, .menue ul.schatten a::after { display: none; }
+.menue .bs {
+  display: inline-block; color: #f5f3ee; margin: 0 -.015em;
+  transform: translateY(var(--dy, 0)) rotate(var(--dr, 0deg)) scale(var(--ds, 1));
+  text-shadow: .045em .045em 0 var(--schwarz);
+  transition: color .1s, transform .2s var(--federn);
+}
+.menue .bs.kasten { background: #f5f3ee; color: var(--schwarz); padding: 0 .06em; text-shadow: none;
+  box-shadow: .05em .05em 0 var(--schwarz); line-height: .95; }
+/* Balken in Rot und Türkis, nur beim gewählten Punkt */
+.menue a::before, .menue a::after {
+  content: ""; position: absolute; z-index: -2; pointer-events: none; transform: scaleX(0); transition: transform .22s var(--zack);
+}
+.menue a::before { left: -6%; right: 12%; top: -16%; height: 32%;
+  background: linear-gradient(#f5f3ee 0 38%, var(--akzent) 38%);
+  clip-path: polygon(0 40%, 100% 0, 94% 100%, 3% 100%); transform-origin: left; }
+.menue a::after { left: 4%; right: -10%; bottom: -6%; height: 22%; background: var(--tuerkis);
+  clip-path: polygon(2% 0, 100% 30%, 98% 100%, 0 70%); transform-origin: right; }
+.menue a.aktiv { transform: translateX(.28em) rotate(calc(var(--neig, 0deg) - 3deg)) scale(1.12); }
+.menue a.aktiv::before, .menue a.aktiv::after { transform: scaleX(1); }
+.menue a.aktiv .bs:not(.kasten) { color: var(--hover-schrift); }
+.menue a.aktiv .bs.kasten { background: var(--hover-schrift); }
+.menue a.aktiv .bs { animation: zappel .5s var(--federn) both; animation-delay: calc(var(--i) * 18ms); }
+.menue a:not(.aktiv):hover .bs { transform: translateY(calc(var(--dy, 0) - .05em)) rotate(calc(var(--dr, 0deg) * -1)) scale(var(--ds, 1)); }
+@keyframes zappel {
+  0% { transform: translateY(var(--dy, 0)) rotate(var(--dr, 0deg)) scale(var(--ds, 1)); }
+  40% { transform: translateY(calc(var(--dy, 0) - .14em)) rotate(calc(var(--dr, 0deg) * -2)) scale(calc(var(--ds, 1) * 1.15)); }
+  100% { transform: translateY(var(--dy, 0)) rotate(var(--dr, 0deg)) scale(var(--ds, 1)); }
+}
+
+/* Auswahl bestätigt: Wort springt, Balken blitzen hell */
+.menue a.gewaehlt { animation: drueck .38s var(--federn); }
+.menue a.gewaehlt::before, .menue a.gewaehlt::after { background: #fff; }
+@keyframes drueck {
+  0%   { transform: translateX(.28em) rotate(-3deg) scale(1.12); }
+  30%  { transform: translateX(.6em) rotate(-7deg) scale(1.35); }
+  55%  { transform: translateX(.45em) rotate(1deg) scale(1.22); }
+  100% { transform: translateX(.28em) rotate(-3deg) scale(1.12); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .menue *, .menue *::before, .menue *::after { animation: none !important; transition: none !important; }
+}
