@@ -4,254 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pavel Gagay – Portfolio</title>
-<meta name="description" content="Portfolio und Lebenslauf von Pavel Gagay.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@400;700&family=Playfair+Display:ital,wght@0,900;1,900&family=Special+Elite&family=Alfa+Slab+One&family=Abril+Fatface&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/stil.css">
+<meta name="description" content="Portfolio und Lebenslauf von Pavel Gagay, Wirtschaftsingenieurwesen an der TU Berlin.">
+<meta name="theme-color" content="#050805">
+<link rel="stylesheet" href="css/os.css">
 </head>
 <body>
 
-<main class="buehne" id="buehne">
-  <div class="hintergrund" aria-hidden="true"></div>
-  <div class="wisch" aria-hidden="true"></div>
+<canvas id="hintergrund" aria-hidden="true"></canvas>
 
+<main class="desktop">
+  <h1 class="banner">PAVEL GAGAY <span>// Wirtschaftsingenieurwesen @ TU Berlin</span></h1>
 
-  <!-- links ruhige Glasfläche, rechts das einzige bewegte Feld -->
-  <div class="glas-motiv" aria-hidden="true"><span></span><span></span></div>
-  <div class="lebendig" aria-hidden="true">
-    <video class="ascii-hg" autoplay muted loop playsinline preload="auto" disablepictureinpicture>
-      <source src="img/ascii/mandelbrot.mp4" type="video/mp4">
-      <source src="img/ascii/mandelbrot.webm" type="video/webm">
-    </video>
-    <div class="ascii-farbe"></div>
-    <div class="collage"></div>
-  </div>
-  <svg class="balken" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <!-- roter Balken kreuzt die Kante, scheint links weich durchs Glas -->
-    <polygon class="tinte" points="35.8,0 39.4,0 67.2,100 61.8,100"/>
-    <polygon class="rot"   points="36.6,0 38.6,0 66.1,100 62.9,100"/>
-  </svg>
-  <!-- Glas-Panel über der ganzen linken Seite: durchscheinend, weichgezeichnet -->
-  <div class="schleier" aria-hidden="true"></div>
-  <svg class="balken" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="glasSchatten" x1="0" x2="1" y1="0" y2="0">
-        <stop offset="0" stop-color="#000" stop-opacity="0"/>
-        <stop offset="1" stop-color="#000" stop-opacity=".28"/>
-      </linearGradient>
-    </defs>
-    <!-- Glaskante: weicher Schatten, heller Lichtrand, dann die Kante zum bewegten Feld -->
-    <polygon fill="url(#glasSchatten)" points="34.4,0 39.6,0 57.8,100 52.6,100"/>
-    <polygon class="glanz" points="38.7,0 39.25,0 57.45,100 56.8,100"/>
-    <polygon class="tinte" points="39.4,0 43.2,0 62.4,100 57.6,100"/>
-    <polygon class="creme" points="40.5,0 42.3,0 61.4,100 58.7,100"/>
-  </svg>
-
-  <img class="figur" src="img/figuren/kontakt.png" alt="" aria-hidden="true">
-
-  <div class="blitz" aria-hidden="true"></div>
-
-  <header class="kopf">
-    <h1><span class="unsichtbar">Pavel Gagay</span><span class="p5-name" aria-hidden="true"><span style="font-family:&quot;Archivo Black&quot;;--ds:1.16;--dr:-5deg;--dy:0em">P</span><span style="font-family:&quot;Alfa Slab One&quot;;--ds:.8;--dr:7deg;--dy:.1em">a</span><span class="kasten" style="font-family:&quot;Abril Fatface&quot;;--ds:1.05;--dr:-3deg;--dy:0em">V</span><span style="font-family:&quot;Archivo Black&quot;;--ds:.82;--dr:-6deg;--dy:.08em">e</span><span style="font-family:Anton;--ds:1.22;--dr:5deg;--dy:-.04em">L</span><span class="luecke"></span><span style="font-family:&quot;Alfa Slab One&quot;;--ds:1.2;--dr:-7deg;--dy:0em">G</span><span style="font-family:&quot;Archivo Black&quot;;--ds:.8;--dr:5deg;--dy:.1em">a</span><span class="kasten" style="font-family:Anton;--ds:1.1;--dr:4deg;--dy:-.02em">G</span><span style="font-family:&quot;Playfair Display&quot;;--ds:.88;--dr:-4deg;--dy:.06em">a</span><span style="font-family:&quot;Archivo Black&quot;;--ds:1.14;--dr:-8deg;--dy:0em">Y</span></span></h1>
-  </header>
-
-  <nav class="menue" aria-label="Hauptmenü">
-    <ul>
-      <li><button data-id="ueber-mich" aria-haspopup="dialog" aria-controls="panel-ueber-mich"><span class="nr">01</span><span class="text">Über mich</span></button></li>
-      <li><button data-id="projekte" aria-haspopup="dialog" aria-controls="panel-projekte"><span class="nr">02</span><span class="text">Projekte</span></button></li>
-      <li><button data-id="skills" aria-haspopup="dialog" aria-controls="panel-skills"><span class="nr">03</span><span class="text">Skills</span></button></li>
-      <li><button data-id="lebenslauf" aria-haspopup="dialog" aria-controls="panel-lebenslauf"><span class="nr">04</span><span class="text">Lebenslauf</span></button></li>
-      <li><button data-id="kontakt" aria-haspopup="dialog" aria-controls="panel-kontakt"><span class="nr">05</span><span class="text">Kontakt</span></button></li>
-    </ul>
+  <nav class="icons" aria-label="Desktop">
+    <button class="icon" data-oeffne="ueber-mich"><span class="glyph" aria-hidden="true">[i]</span>ueber_mich.txt</button>
+    <button class="icon" data-oeffne="projekte"><span class="glyph" aria-hidden="true">[/]</span>projekte/</button>
+    <button class="icon" data-oeffne="skills"><span class="glyph" aria-hidden="true">[*]</span>skills.cfg</button>
+    <button class="icon" data-oeffne="lebenslauf"><span class="glyph" aria-hidden="true">[≡]</span>lebenslauf.log</button>
+    <button class="icon" data-oeffne="kontakt"><span class="glyph" aria-hidden="true">[@]</span>kontakt.sh</button>
+    <a class="icon" href="dokumente/Pavel_Gagay_Lebenslauf.pdf" download><span class="glyph" aria-hidden="true">[↓]</span>lebenslauf.pdf</a>
+    <a class="icon" href="impressum.html"><span class="glyph" aria-hidden="true">[§]</span>impressum.html</a>
+    <a class="icon" href="datenschutz.html"><span class="glyph" aria-hidden="true">[§]</span>datenschutz.html</a>
   </nav>
 
-  <div class="tasten" aria-hidden="true">↑↓ WÄHLEN · ENTER ÖFFNEN · ESC ZURÜCK</div>
-</main>
+  <section class="fenster" id="ueber-mich" aria-labelledby="t-ueber-mich" hidden>
+    <header class="kopf"><h2 id="t-ueber-mich" tabindex="-1">~/ueber_mich.txt</h2><button class="min" aria-label="Minimieren">_</button><button class="zu" aria-label="Schließen">×</button></header>
+    <div class="inhalt">
+      <p class="prompt">cat ueber_mich.txt</p>
+      <p class="lead">Zwischen Technik und Wirtschaft – und mit dem Lötkolben in der Hand.</p>
+      <p>Ich studiere Wirtschaftsingenieurwesen an der TU Berlin mit Vertiefung in Informations- und Kommunikationssystemen.
+        Mich reizt die Schnittstelle: Abläufe verstehen, sie verbessern und so festhalten, dass andere sie nachmachen können.</p>
+      <p>Abseits der Uni baue und löte ich FPV-Drohnen und Messgeräte, schreibe kleine iOS-Apps und gebe Mathe-Nachhilfe.</p>
+      <p class="prompt">./steckbrief --kurz</p>
+      <dl>
+        <dt>Studium</dt><dd>B.Sc. Wirtschaftsingenieurwesen, TU Berlin (Abschluss erwartet 04/2027)</dd>
+        <dt>Vertiefung</dt><dd>Informations- und Kommunikationssysteme</dd>
+        <dt>Ort</dt><dd>Berlin</dd>
+        <dt>Sprachen</dt><dd>Deutsch, Russisch, Englisch (C1)</dd>
+        <dt>Eigenschaften</dt><dd>anpassungsfähig, lernbereit</dd>
+        <dt>Freizeit</dt><dd>Sauna, Radsport, Kartenzauberei, Katzenmensch</dd>
+      </dl>
+    </div>
+  </section>
 
-<div class="uebergang" aria-hidden="true"></div>
-
-<!-- ================= Inhaltsseiten ================= -->
-
-<!-- Über mich -->
-<section class="panel" id="panel-ueber-mich" role="dialog" aria-modal="true" aria-labelledby="t-ueber-mich" hidden>
-  <img class="panel-figur" src="img/figuren/kontakt.png" alt="Pavel Gagay als Persona-Figur beim Erklären">
-  <div class="karte">
-    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
-    <h2 id="t-ueber-mich">Über mich</h2>
-    <p class="lead">Zwischen Technik und Wirtschaft – und mit dem Lötkolben in der Hand.</p>
-    <p>Ich studiere Wirtschaftsingenieurwesen an der TU Berlin mit Vertiefung in Informations- und Kommunikationssystemen.
-      Mich reizt die Schnittstelle: Abläufe verstehen, sie verbessern und so festhalten, dass andere sie nachmachen können.
-      Abseits der Uni baue und löte ich FPV-Drohnen und Messgeräte, schreibe kleine iOS-Apps und gebe Mathe-Nachhilfe.</p>
-
-    <h3>Steckbrief</h3>
-    <dl class="steckbrief">
-      <dt>Studium</dt><dd>B.Sc. Wirtschaftsingenieurwesen, TU Berlin <small>(Abschluss erwartet 04/2027)</small></dd>
-      <dt>Vertiefung</dt><dd>Informations- und Kommunikationssysteme</dd>
-      <dt>Ort</dt><dd>Berlin</dd>
-      <dt>Sprachen</dt><dd>Deutsch, Russisch, Englisch (C1)</dd>
-      <dt>Eigenschaften</dt><dd class="tags"><span>Anpassungsfähig</span><span>Lernbereit</span></dd>
-      <dt>Freizeit</dt><dd>
-        <p class="tags"><span>Sauna</span><span>Radsport</span><span>Kartenzauberei</span><span>Katzenmensch</span></p>
-        <figure class="ascii-katze" role="img" aria-label="ASCII-Animation einer schlafenden Katze">
-          <video autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true">
-            <source src="img/ascii/katze.mp4" type="video/mp4">
-            <source src="img/ascii/katze.webm" type="video/webm">
-          </video>
-          <figcaption aria-hidden="true">Ruhemodus</figcaption>
-        </figure>
-      </dd>
-    </dl>
-  </div>
-</section>
-
-<!-- Projekte -->
-<section class="panel" id="panel-projekte" role="dialog" aria-modal="true" aria-labelledby="t-projekte" hidden>
-  <img class="panel-figur" src="img/figuren/projekte.png" alt="Pavel Gagay als Persona-Figur beim Schreiben an der Tafel">
-  <div class="karte">
-    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
-    <h2 id="t-projekte">Projekte</h2>
-    <div class="projekte">
-      <article class="projekt">
-        <span class="nr">01</span>
-        <h3>Innovationswerkstatt <small>TU Berlin · 2026</small></h3>
+  <section class="fenster" id="projekte" aria-labelledby="t-projekte" hidden>
+    <header class="kopf"><h2 id="t-projekte" tabindex="-1">~/projekte/</h2><button class="min" aria-label="Minimieren">_</button><button class="zu" aria-label="Schließen">×</button></header>
+    <div class="inhalt">
+      <p class="prompt">ls -l projekte/</p>
+      <article><h3>01 Innovationswerkstatt <span>TU Berlin · 2026</span></h3>
         <p>Vier Wochen Intensivseminar: Wie gewinnt ein Premium-Automobilhersteller jüngere, auch preissensitive Zielgruppen?
           Im Team haben wir Markt und Wettbewerb analysiert, Personas entwickelt und Angebots- und Kommunikationskonzepte
           entlang der Customer Journey dem Projektpartner präsentiert.</p>
-        <p class="tags"><span>Marktforschung</span><span>Personas</span><span>Customer Journey</span><span>Präsentation</span></p>
-      </article>
-      <article class="projekt">
-        <span class="nr">02</span>
-        <h3>Montage standardisieren <small>Inline Hydraulik · 2026</small></h3>
+        <p class="tags">Marktforschung · Personas · Customer Journey · Präsentation</p></article>
+      <article><h3>02 Montage standardisieren <span>Inline Hydraulik · 2026</span></h3>
         <p>Im Praktikum Montagevarianten per Nutzwertanalyse bewertet, Montageanleitungen überarbeitet, Montagevideos
           produziert und Prüf-Checklisten für die Qualitätssicherung entwickelt.</p>
-        <p class="tags"><span>Nutzwertanalyse</span><span>Video</span><span>Dokumentation</span><span>Qualitätssicherung</span></p>
-      </article>
-      <article class="projekt">
-        <span class="nr">03</span>
-        <h3>FPV-Drohnen <small>Eigenbau</small></h3>
+        <p class="tags">Nutzwertanalyse · Video · Dokumentation · Qualitätssicherung</p></article>
+      <article><h3>03 FPV-Drohnen <span>Eigenbau</span></h3>
         <p>Drohnen selbst aufgebaut und gelötet, Firmware eingerichtet. Geflogen wird mit EU-Drohnenführerschein A1/A3.</p>
-        <p class="tags"><span>Löten</span><span>Betaflight</span><span>ExpressLRS</span></p>
-      </article>
-      <article class="projekt">
-        <span class="nr">04</span>
-        <h3>Luftqualitäts-Messgerät <small>Eigenbau</small></h3>
+        <p class="tags">Löten · Betaflight · ExpressLRS</p></article>
+      <article><h3>04 Luftqualitäts-Messgerät <span>Eigenbau</span></h3>
         <p>Ein Messgerät für die Luftqualität eigenständig gebaut und gelötet.</p>
-        <p class="tags"><span>Elektronik</span><span>Löten</span></p>
-      </article>
-      <article class="projekt">
-        <span class="nr">05</span>
-        <h3>Heimnetz <small>Eigenprojekt</small></h3>
+        <p class="tags">Elektronik · Löten</p></article>
+      <article><h3>05 Heimnetz <span>Eigenprojekt</span></h3>
         <p>Netzwerk mit Werbeblocker, VPN-Zugang und Fernzugriff selbst eingerichtet und betreut.</p>
-        <p class="tags"><span>Pi-hole</span><span>VPN</span><span>SSH</span></p>
-      </article>
-      <article class="projekt">
-        <span class="nr">06</span>
-        <h3>iOS-Apps <small>Eigenprojekt</small></h3>
+        <p class="tags">Pi-hole · VPN · SSH</p></article>
+      <article><h3>06 iOS-Apps <span>Eigenprojekt</span></h3>
         <p>Eigene Apps für iPhone entwickelt.</p>
-        <p class="tags"><span>Swift</span><span>iOS</span></p>
-      </article>
+        <p class="tags">Swift · iOS</p></article>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- Skills -->
-<section class="panel" id="panel-skills" role="dialog" aria-modal="true" aria-labelledby="t-skills" hidden>
-  <img class="panel-figur" src="img/figuren/skills.png" alt="Pavel Gagay als Persona-Figur, Porträt im Profil">
-  <div class="karte">
-    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
-    <h2 id="t-skills">Skills</h2>
-    <p class="lead">Was ich mitbringe – und wo ich es angewendet habe.</p>
-    <div class="projekte skills-bloecke">
-      <article class="projekt">
-        <h3>Prozesse &amp; Organisation</h3>
-        <p class="tags"><span>Prozessanalyse</span><span>Zeitaufnahmen</span><span>Standardisierung</span><span>Excel</span><span>PowerPoint</span></p>
-        <p class="nachweis">Angewendet im Praktikum bei Inline Hydraulik: Montageabläufe aufgenommen, analysiert und standardisiert.</p>
-      </article>
-      <article class="projekt">
-        <h3>Markt &amp; Kunde</h3>
-        <p class="tags"><span>Marktanalyse</span><span>Personas</span><span>Customer Journey</span><span>Präsentation</span></p>
-        <p class="nachweis">Angewendet in der Innovationswerkstatt der TU Berlin mit einem Premium-Automobilhersteller.</p>
-      </article>
-      <article class="projekt">
-        <h3>Technisches Verständnis</h3>
-        <p class="tags"><span>Elektronik &amp; Löten</span><span>Netzwerk &amp; Heim-IT</span><span>Grundlagen Python &amp; Swift</span></p>
-        <p class="nachweis">Angewendet in eigenen Projekten: FPV-Drohnen, Luftqualitäts-Messgerät, Heimnetz und kleine iOS-Apps.</p>
-      </article>
+  <section class="fenster" id="skills" aria-labelledby="t-skills" hidden>
+    <header class="kopf"><h2 id="t-skills" tabindex="-1">~/skills.cfg</h2><button class="min" aria-label="Minimieren">_</button><button class="zu" aria-label="Schließen">×</button></header>
+    <div class="inhalt">
+      <p class="prompt">cat skills.cfg</p>
+      <h3>[prozesse_organisation]</h3>
+      <p class="tags">Prozessanalyse · Zeitaufnahmen · Standardisierung · Excel · PowerPoint</p>
+      <p># Angewendet im Praktikum bei Inline Hydraulik: Montageabläufe aufgenommen, analysiert und standardisiert.</p>
+      <h3>[markt_kunde]</h3>
+      <p class="tags">Marktanalyse · Personas · Customer Journey · Präsentation</p>
+      <p># Angewendet in der Innovationswerkstatt der TU Berlin mit einem Premium-Automobilhersteller.</p>
+      <h3>[technik]</h3>
+      <p class="tags">Elektronik &amp; Löten · Netzwerk &amp; Heim-IT · Grundlagen Python &amp; Swift</p>
+      <p># Angewendet in eigenen Projekten: FPV-Drohnen, Luftqualitäts-Messgerät, Heimnetz und kleine iOS-Apps.</p>
+      <h3>[sprachen]</h3>
+      <dl>
+        <dt>Deutsch</dt><dd>Muttersprache</dd>
+        <dt>Russisch</dt><dd>Muttersprache</dd>
+        <dt>Englisch</dt><dd>C1 (Leistungskurs Abitur)</dd>
+      </dl>
+      <h3>[zertifikate]</h3>
+      <ul>
+        <li>Artificial Intelligence Fundamentals – IBM SkillsBuild · 12/2026
+          <a href="https://www.credly.com/badges/b6e6c84b-e344-47f9-b681-016cc07ebfaf" target="_blank" rel="noopener">prüfen ↗</a></li>
+        <li>Innovationswerkstatt – TU Berlin, Fachgebiet Marketing · 2026</li>
+        <li>EU-Drohnenführerschein A1/A3 – EASA · gültig bis 01/2031</li>
+        <li>Führerschein Klasse B</li>
+      </ul>
     </div>
+  </section>
 
-    <h3>Sprachen</h3>
-    <dl class="steckbrief">
-      <dt>Deutsch</dt><dd>Muttersprache</dd>
-      <dt>Russisch</dt><dd>Muttersprache</dd>
-      <dt>Englisch</dt><dd>C1 <small>(Leistungskurs Abitur)</small></dd>
-    </dl>
-
-    <h3>Zertifikate</h3>
-    <ul class="zertifikate">
-      <li><b>Artificial Intelligence Fundamentals</b> IBM SkillsBuild · 12/2026
-        <a href="https://www.credly.com/badges/b6e6c84b-e344-47f9-b681-016cc07ebfaf" target="_blank" rel="noopener">prüfen ↗</a></li>
-      <li><b>Innovationswerkstatt</b> TU Berlin, Fachgebiet Marketing · 2026</li>
-      <li><b>EU-Drohnenführerschein A1/A3</b> EASA · gültig bis 01/2031</li>
-      <li><b>Führerschein Klasse B</b></li>
-    </ul>
-  </div>
-</section>
-
-<!-- Lebenslauf -->
-<section class="panel" id="panel-lebenslauf" role="dialog" aria-modal="true" aria-labelledby="t-lebenslauf" hidden>
-  <img class="panel-figur" src="img/figuren/lebenslauf.png" alt="Pavel Gagay als Persona-Figur, Porträt mit Brille">
-  <div class="karte">
-    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
-    <h2 id="t-lebenslauf">Lebenslauf</h2>
-    <ol class="zeitleiste">
-      <li>
-        <time>08/2026 – 09/2026</time>
-        <h3>Innovationswerkstatt <small>TU Berlin, Fachgebiet Marketing</small></h3>
-        <p>Intensivseminar mit Praxisprojekt für einen Premium-Automobilhersteller.</p>
-      </li>
-      <li>
-        <time>03/2026 – 05/2026</time>
-        <h3>Praktikant Prozessoptimierung &amp; Montage <small>Inline Hydraulik GmbH, Berlin</small></h3>
+  <section class="fenster" id="lebenslauf" aria-labelledby="t-lebenslauf" hidden>
+    <header class="kopf"><h2 id="t-lebenslauf" tabindex="-1">~/lebenslauf.log</h2><button class="min" aria-label="Minimieren">_</button><button class="zu" aria-label="Schließen">×</button></header>
+    <div class="inhalt">
+      <p class="prompt">tail lebenslauf.log</p>
+      <article><h3>08/2026 – 09/2026 <span>Innovationswerkstatt, TU Berlin, Fachgebiet Marketing</span></h3>
+        <p>Intensivseminar mit Praxisprojekt für einen Premium-Automobilhersteller.</p></article>
+      <article><h3>03/2026 – 05/2026 <span>Praktikant Prozessoptimierung &amp; Montage, Inline Hydraulik GmbH, Berlin</span></h3>
         <ul>
           <li>Montagevarianten mit Nutzwertanalysen bewertet</li>
           <li>Montageanleitungen und -videos zur Standardisierung erstellt</li>
           <li>Fehlersuche an Sensoren und Steuerungen, Prüf-Checklisten entwickelt</li>
           <li>Elektromechanische Baugruppen montiert, verdrahtet und geprüft</li>
-        </ul>
-      </li>
-      <li>
-        <time>06/2025 – heute</time>
-        <h3>Nachhilfelehrer Mathematik <small>Privatunterricht, Berlin</small></h3>
-        <p>Individuelle Förderung und strukturierte Klausurvorbereitung.</p>
-      </li>
-      <li>
-        <time>10/2023 – 04/2027 <small>(erwartet)</small></time>
-        <h3>B.Sc. Wirtschaftsingenieurwesen <small>Technische Universität Berlin</small></h3>
-        <p>Vertiefung: Informations- und Kommunikationssysteme.</p>
-      </li>
-    </ol>
-    <a class="knopf" href="dokumente/Pavel_Gagay_Lebenslauf.pdf" download>Lebenslauf als PDF ↓</a>
-  </div>
-</section>
+        </ul></article>
+      <article><h3>06/2025 – heute <span>Nachhilfelehrer Mathematik, Privatunterricht, Berlin</span></h3>
+        <p>Individuelle Förderung und strukturierte Klausurvorbereitung.</p></article>
+      <article><h3>10/2023 – 04/2027 (erwartet) <span>B.Sc. Wirtschaftsingenieurwesen, Technische Universität Berlin</span></h3>
+        <p>Vertiefung: Informations- und Kommunikationssysteme.</p></article>
+      <p><a class="knopf" href="dokumente/Pavel_Gagay_Lebenslauf.pdf" download>Lebenslauf als PDF ↓</a></p>
+    </div>
+  </section>
 
-<!-- Kontakt -->
-<section class="panel" id="panel-kontakt" role="dialog" aria-modal="true" aria-labelledby="t-kontakt" hidden>
-  <img class="panel-figur" src="img/figuren/kontakt.png" alt="Pavel Gagay als Persona-Figur beim Erklären">
-  <div class="karte">
-    <button class="zurueck">← ZURÜCK <small>ESC</small></button>
-    <h2 id="t-kontakt">Kontakt</h2>
-    <p class="lead">Interesse geweckt? Ich freue mich über deine Nachricht.</p>
-    <p class="knoepfe">
-      <a class="knopf" href="mailto:gagay@campus.tu-berlin.de">gagay@campus.tu-berlin.de ✉</a>
-      <a class="knopf hell" href="dokumente/Pavel_Gagay_Lebenslauf.pdf" download>Lebenslauf als PDF ↓</a>
-    </p>
-    <p class="rechtlich"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
-  </div>
-</section>
+  <section class="fenster" id="kontakt" aria-labelledby="t-kontakt" hidden>
+    <header class="kopf"><h2 id="t-kontakt" tabindex="-1">~/kontakt.sh</h2><button class="min" aria-label="Minimieren">_</button><button class="zu" aria-label="Schließen">×</button></header>
+    <div class="inhalt">
+      <p class="prompt">./kontakt.sh</p>
+      <p class="lead">Interesse geweckt? Ich freue mich über deine Nachricht.</p>
+      <p><a class="knopf" href="mailto:gagay@campus.tu-berlin.de">gagay@campus.tu-berlin.de ✉</a>
+        <a class="knopf" href="dokumente/Pavel_Gagay_Lebenslauf.pdf" download>Lebenslauf als PDF ↓</a></p>
+      <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+    </div>
+  </section>
+</main>
 
-<p class="fusszeile"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+<footer class="leiste">
+  <span class="start" aria-hidden="true">pg@tu-berlin:~$<span class="cursor">▌</span></span>
+  <nav id="aufgaben" aria-label="Offene Fenster"></nav>
+  <time id="uhr"></time>
+</footer>
 
-<script src="js/menue.js"></script>
+<script src="js/ascii-mecha.js" defer></script>
+<script src="js/desktop.js" defer></script>
 </body>
 </html>
