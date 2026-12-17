@@ -18,6 +18,7 @@ export const WALLPAPER_PATHS: Record<
 > = {
   COASTAL_LANDSCAPE: () =>
     import("components/system/Desktop/Wallpapers/ShaderToy/CoastalLandscape"),
+  DRAGON: () => import("components/system/Desktop/Wallpapers/Dragon"),
   GALAXY: () => import("components/system/Desktop/Wallpapers/Galaxy"),
   HEXELLS: () => import("components/system/Desktop/Wallpapers/hexells"),
   MATRIX: () => import("components/system/Desktop/Wallpapers/Matrix"),
@@ -88,6 +89,11 @@ export const WALLPAPER_MENU: WallpaperMenuItem[] = [
     hasAlt: false,
     id: "COASTAL_LANDSCAPE",
     name: "Coastal Landscape",
+  },
+  {
+    hasAlt: false,
+    id: "DRAGON",
+    name: "Drache",
   },
   {
     hasAlt: false,

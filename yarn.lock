@@ -1886,6 +1886,11 @@
   dependencies:
     "@xml-tools/parser" "^1.0.11"
 
+"@rive-app/canvas@2.61.0":
+  version "2.61.0"
+  resolved "https://registry.yarnpkg.com/@rive-app/canvas/-/canvas-2.61.0.tgz#c257f6dfedf3d3ebe3303395cccf3445327fa9f1"
+  integrity sha512-a1d3cMYO811NdU4JBT+G/IHlhbzkM5v43tyYc3gfz16sbXqhrO8+fV3dR6UHNceUR1m81klZLqjnnEI+vit6IQ==
+
 "@scure/base@2.0.0":
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/@scure/base/-/base-2.0.0.tgz#ba6371fddf92c2727e88ad6ab485db6e624f9a98"
