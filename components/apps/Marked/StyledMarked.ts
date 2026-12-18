@@ -21,6 +21,12 @@ const StyledMarked = styled.div`
       user-select: text;
     }
 
+    img,
+    video {
+      height: auto;
+      max-width: 100%;
+    }
+
     a {
       color: #0366d6;
       text-decoration: none;

@@ -27,14 +27,19 @@ public/Users/Public/**
 !public/Users/Public/Desktop/My PC.url
 !public/Users/Public/Desktop/Public.url
 !public/Users/Public/Desktop/*.md
-!public/Users/Public/Desktop/Lebenslauf.pdf
+!public/Users/Public/Documents/Lebenslauf.pdf
 !public/Users/Public/Desktop/Projekte
 !public/Users/Public/Desktop/Projekte/*.md
+!public/Users/Public/Desktop/Rechtliches
+!public/Users/Public/Desktop/Rechtliches/*.md
 !public/Users/Public/Documents
 !public/Users/Public/Music
 !public/Users/Public/Pictures
 !public/Users/Public/Pictures/prompts.json
 !public/Users/Public/Pictures/slideshow.json
+!public/Users/Public/Pictures/*.webp
+!public/Users/Public/Pictures/Projekte
+!public/Users/Public/Pictures/Projekte/*.webp
 !public/Users/Public/Start Menu
 !public/Users/Public/Start Menu/*.url
 !public/Users/Public/Start Menu/Emulators
@@ -47,3 +52,4 @@ public/Users/Public/**
 !public/Users/Public/Start Menu/Games/Quake III Arena.url
 !public/Users/Public/Start Menu/Games/Space Cadet.url
 !public/Users/Public/Videos
+!public/Users/Public/Videos/*.mp4

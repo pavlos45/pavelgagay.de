@@ -1,21 +1,18 @@
 # Skills
 
-Was ich mitbringe – und wo ich es angewendet habe.
+## Methoden
+Prozessanalyse · Zeitaufnahmen · Standardisierung · Nutzwertanalyse · Marktanalyse · Personas · Customer Journey · Präsentation
 
-## Prozesse & Organisation
-Prozessanalyse · Zeitaufnahmen · Standardisierung · Excel · PowerPoint
+## Software & Programmierung
+Java · Bash · Python · Swift (mit KI-Unterstützung) · Git · Excel · PowerPoint
 
-Angewendet im Praktikum bei Inline Hydraulik: Montageabläufe aufgenommen, analysiert und standardisiert.
+## Betriebssysteme & Benchmarking
+Linux · macOS · automatisierte Messläufe
 
-## Markt & Kunde
-Marktanalyse · Personas · Customer Journey · Präsentation
+In meiner Bachelorarbeit vergleiche ich Linux-Kernel-Varianten unter Last. Ein Bash-Skript steuert die Messläufe, auch über Neustarts hinweg.
 
-Angewendet in der Innovationswerkstatt der TU Berlin mit einem Premium-Automobilhersteller.
-
-## Technisches Verständnis
-Elektronik & Löten · Netzwerk & Heim-IT · Grundlagen Python & Swift
-
-Angewendet in eigenen Projekten: FPV-Drohnen, Luftqualitäts-Messgerät, Heimnetz und kleine iOS-Apps.
+## Elektronik & Netzwerk
+Löten · Betaflight · ExpressLRS · Pi-hole · VPN · SSH
 
 ## Sprachen
 - Deutsch – Muttersprache
