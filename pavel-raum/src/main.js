@@ -4,18 +4,17 @@ import {
   CSS3DRenderer,
 } from "three/addons/renderers/CSS3DRenderer.js";
 import { createCameraRig } from "./cameraRig.js";
+import { createDive } from "./dive.js";
 import { loadRoom } from "./room.js";
 
 const SCREEN_PIXELS = 1706; // bei 16:9 sind das 960 Zeilen
 const MAX_PIXELS = 4_000_000;
 const LEAVE_MARGIN = 28; // Pixel neben dem Bildschirm, die noch dazugehören
 const LEAVE_DELAY = 220; // Millisekunden
-const OS_URL = import.meta.env.VITE_OS_URL;
-if (!OS_URL) throw new Error("VITE_OS_URL fehlt (siehe README.md)");
 
-const loadFrame = (parent) => {
+const loadFrame = (parent, url) => {
   const frame = document.createElement("iframe");
-  frame.src = OS_URL;
+  frame.src = url;
   frame.title = "Pavel OS";
   parent.append(frame);
   // Vor dem Start laden, damit die erste Fahrt nicht ruckelt. Höchstens 8 s warten.
@@ -25,7 +24,8 @@ const loadFrame = (parent) => {
   ]);
 };
 
-const start = async () => {
+/** Baut die Szene hinter dem Ladebildschirm auf und übernimmt dann von ihm. */
+export const start = async (osUrl, intro) => {
   const app = document.querySelector("#app");
 
   const cssScene = new THREE.Scene();
@@ -44,7 +44,7 @@ const start = async () => {
   app.append(cssRenderer.domElement, renderer.domElement);
   const canvas = renderer.domElement;
 
-  const { room, pick, tomatoes, screenArea, update, reflect } = await loadRoom(renderer);
+  const { room, pick, tomatoes, screenArea, update, reflect, showTitle } = await loadRoom(renderer);
   // Tisch, Computer und Stadt stehen still (Passanten bringen eigene Schatten mit), also reicht eine einmalige Schattenberechnung.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
@@ -88,11 +88,9 @@ const start = async () => {
       drift: 0,
     }),
   };
-  const rig = createCameraRig(
-    camera,
-    views,
-    matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rig = createCameraRig(camera, views, reducedMotion);
+  let dive = reducedMotion ? null : createDive();
 
   let view = "room";
   let mouse = null; // letzte Mausposition über dem 3D-Bild
@@ -228,13 +226,35 @@ const start = async () => {
     cssRenderer.setSize(innerWidth, innerHeight);
     rig.setView(view);
     rig.snap();
+    dive?.update(0, camera);
     update(0, camera, view === "screen" ? 1 : 0);
     render();
   };
   addEventListener("resize", resize);
   resize();
 
-  await loadFrame(screenElement);
+  await loadFrame(screenElement, osUrl);
+
+  // Hinter dem Ladebildschirm einmal aus jeder Höhe zeichnen: Danach liegen alle Shader
+  // und Texturen auf der Grafikkarte und der Sturz ruckelt nicht.
+  const nextFrame = () => new Promise(requestAnimationFrame);
+  const rehearsal = createDive();
+  for (let i = 0; i < 8; i++) {
+    await nextFrame();
+    rig.snap();
+    rehearsal.update(i ? 0.38 : 0, camera);
+    update(0, camera, 0);
+    render();
+  }
+  await intro.arrived;
+  const land = () => {
+    dive = null;
+    intro.remove();
+    showTitle();
+    document.querySelector("#status").textContent = "";
+  };
+  const uncovered = intro.dive();
+  if (!dive) uncovered.then(land);
 
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
@@ -247,6 +267,7 @@ const start = async () => {
       resting = true;
     } else {
       rig.update(dt);
+      if (dive?.update(dt, camera)) land();
       const near = camera.position.z - screenArea.position.z;
       update(dt, camera, THREE.MathUtils.clamp((1.6 - near) / 1.1, 0, 1));
       if (armed && tomatoes.spent()) setArmed(false);
@@ -254,17 +275,4 @@ const start = async () => {
     }
     render();
   });
-
-  document.body.classList.add("ready");
 };
-
-// Auf Handys direkt zur OS-Seite, ohne 3D.
-if (matchMedia("(pointer: coarse) and (max-width: 820px)").matches) {
-  location.replace(OS_URL);
-} else {
-  start().catch((error) => {
-    console.error(error);
-    document.querySelector("#status").textContent =
-      "3D-Raum konnte nicht geladen werden";
-  });
-}

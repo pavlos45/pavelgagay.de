@@ -3,7 +3,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #17191c;
+  background: #000;
   font-family: system-ui, sans-serif;
 }
 
@@ -12,13 +12,40 @@ body {
   inset: 0;
 }
 
-#app {
-  opacity: 0;
-  transition: opacity 0.9s ease;
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #000;
 }
 
-.ready #app {
-  opacity: 1;
+#intro .stage {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Jede Ebene füllt das Fenster im Format 16:10, die Mitte bleibt in der Mitte. */
+#intro canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 160vh);
+  height: max(62.5vw, 100vh);
+  margin: calc(max(62.5vw, 100vh) / -2) 0 0 calc(max(100vw, 160vh) / -2);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+#intro .soft {
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+
+#intro .round {
+  mask-image: radial-gradient(closest-side, #000 25%, transparent);
 }
 
 .screen {
@@ -31,6 +58,7 @@ body {
   border: 0;
 }
 
+/* Während des Intros nur für Screenreader, bei einem Fehler sichtbar. */
 #status {
   position: fixed;
   left: 16px;
@@ -39,6 +67,6 @@ body {
   color: #f2f2f2;
 }
 
-.ready #status {
-  display: none;
+body:not(.failed) #status {
+  clip-path: inset(50%);
 }

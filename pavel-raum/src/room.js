@@ -178,6 +178,7 @@ export const loadRoom = async (renderer) => {
 
   const crateBox = new THREE.Box3().setFromObject(crate);
   let clock = 0;
+  let titleShown = false;
 
   return {
     room,
@@ -194,13 +195,14 @@ export const loadRoom = async (renderer) => {
     update: (dt, camera, closeness) => {
       glare.value = 1 - closeness;
       sky.update(dt);
-      title.update(dt);
+      if (titleShown) title.update(dt);
       lights.update(dt, camera);
       // Wer den Computer bedient, hat Ruhe: Passanten halten beim Heranfahren an.
       crowd.update(dt * (1 - closeness), camera);
       clock += dt;
       tomatoes.update(dt, camera, clock);
     },
+    showTitle: () => (titleShown = true),
     screenArea: {
       width: size.x,
       height: size.y,

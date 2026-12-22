@@ -1,0 +1,6 @@
+Bildquellen des Ladebildschirms (bearbeitet)
+
+Erde, Europa: NASA Earth Observatory, Blue Marble Next Generation; Wolken: NASA GIBS / VIIRS NOAA-20, 15.07.2024.
+Deutschland, Umland, Berlin: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH
+(Contains modified Copernicus Sentinel data 2016), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Straßennetz Berlin: Geoportal Berlin, Digitale farbige TrueOrthophotos 2024, und Stadtgrenze: ALKIS Landesgrenze, dl-de/zero-2-0.
