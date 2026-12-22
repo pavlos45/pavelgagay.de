@@ -1,0 +1,20 @@
+# pavel-raum
+
+3D-Raum, auf dessen Monitor `pavel-os` als iframe läuft.
+
+- `npm run dev`: http://localhost:5174 (`pavel-os` muss auf Port 3000 laufen)
+- `VITE_OS_URL=https://… npm run build`: Produktions-Build mit der Adresse von `pavel-os`
+
+`src/room.js` lädt die vier Modelle aus `public/models` und setzt Licht und Himmel.
+`src/lights.js` schaltet Ampeln und Warnlampen und setzt Sonnenblitze.
+`src/crowd.js` enthält die Passanten: `PATHS` sind die Wege, `CAST` ist die Besetzung.
+Bedienung: Klick auf den Monitor öffnet ihn, Klick daneben oder Esc führt zurück.
+Tomaten: Kiste anklicken, zielen, klicken. Es gibt sieben. Esc oder ein Klick auf die Kiste stellt sie ab.
+`src/tomatoes.js` enthält Tomatenwurf, Flugbahn und Kleckse, `src/ragdoll.js` den Sturz der Getroffenen.
+`src/cameraRig.js` bewegt die Kamera: gefedert, der Cursor lenkt den Blick.
+`src/main.js` enthält die drei Ansichten (Übersicht, Tisch, Bildschirm), Eingaben und iframe.
+
+Die Modelle entstehen aus Skripten in `blender/` (Maße und Stil: `blender/TEAM.md`).
+Nach einer Änderung neu erzeugen, `<teil>` ist `desk`, `computer`, `city` oder `tomatoes`:
+
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/<teil>.py
