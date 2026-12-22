@@ -1,3 +1,4 @@
+import { startFavicon } from "./favicon.js";
 import { createIntro } from "./intro.js";
 
 const OS_URL = import.meta.env.VITE_OS_URL;
@@ -5,10 +6,9 @@ if (!OS_URL) throw new Error("VITE_OS_URL fehlt (siehe README.md)");
 
 const boot = async () => {
   const root = document.querySelector("#intro");
-  const intro = createIntro(
-    root,
-    matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reducedMotion) startFavicon();
+  const intro = createIntro(root, reducedMotion);
   try {
     // Erst das Intro laden, dann three.js und die Modelle.
     await intro.loaded;
