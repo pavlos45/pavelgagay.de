@@ -369,6 +369,18 @@ const directory: Processes = {
     libs: ["/Program Files/TinyMCE/tinymce.min.js"],
     title: "TinyMCE",
   },
+  Tippdrache: {
+    backgroundColor: "#F7F7F7",
+    Component: dynamic(() => import("components/apps/Tippdrache")),
+    defaultSize: {
+      height: 420,
+      width: 720,
+    },
+    icon: "/System/Icons/tippdrache.webp",
+    isLightBg: true,
+    singleton: true,
+    title: "Tippdrache",
+  },
   Transfer: {
     allowResizing: false,
     backgroundColor: "#FFF",
