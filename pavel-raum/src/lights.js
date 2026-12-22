@@ -47,7 +47,7 @@ const glintTexture = () => {
   return new THREE.CanvasTexture(canvas);
 };
 
-export const createLights = (city, puddleStencil) => {
+export const createLights = (city) => {
   const group = new THREE.Group();
   const glow = glowTexture();
   const glint = glintTexture();
@@ -70,16 +70,6 @@ export const createLights = (city, puddleStencil) => {
     return s;
   };
 
-  // Spiegelbild unter dem Boden, nur dort sichtbar, wo eine Pfütze liegt.
-  const mirrored = (color, size, position) => {
-    const s = sprite(glow, color, size, position);
-    s.position.y *= -1;
-    s.scale.set(size * 0.8, size * 2.4, 1);
-    Object.assign(s.material, puddleStencil, { depthTest: false });
-    s.renderOrder = 4;
-    return s;
-  };
-
   const lenses = [];
   const blinkers = [];
   const glints = [];
@@ -90,7 +80,7 @@ export const createLights = (city, puddleStencil) => {
     node.getWorldPosition(position);
     if (kind === "Glint") {
       const far = position.length();
-      const s = sprite(glint, 0xfff6dd, 0.45 + far * 0.036, position);
+      const s = sprite(glint, 0xffdca0, 0.45 + far * 0.036, position);
       s.renderOrder = 5;
       glints.push({ s, phase: position.x * 1.7 + position.y });
       return;
@@ -104,11 +94,7 @@ export const createLights = (city, puddleStencil) => {
     node.matrixWorld.decompose(bulb.position, bulb.quaternion, bulb.scale);
     if (!lens) bulb.scale.setScalar(0.8);
     group.add(bulb);
-    const parts = [
-      bulb,
-      sprite(glow, color, lens ? 1.9 : 1.3, position),
-      mirrored(color, lens ? 1.9 : 1.2, position),
-    ];
+    const parts = [bulb, sprite(glow, color, lens ? 1.9 : 1.3, position)];
     if (lens) lenses.push({ parts, group: rest[0], index: Number(rest[1]) });
     else blinkers.push({ parts, phase: blinkers.length * 0.37 });
   });

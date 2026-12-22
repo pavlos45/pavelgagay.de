@@ -1,4 +1,7 @@
-"""Antiker Pedestal Desk: Satinholz, weinrotes Leder, Goldprägung."""
+"""Antiker Pedestal Desk: Palisanderfurnier, weinrotes Leder, Goldprägung. Holz und Leder sind Scans.
+
+Erst computer.py laufen lassen: Der Computer wirft seine Kontaktschatten auf das Leder.
+"""
 import os
 import sys
 
@@ -8,59 +11,6 @@ import bmesh  # noqa: E402
 
 W, D, H = 1.80, 0.95, 0.78
 rng = np.random.default_rng(36)
-
-
-def noise(h, w, cells_y, cells_x):
-    """Kachelbares, weiches Rauschen 0..1."""
-    grid = rng.random((cells_y, cells_x))
-    y = np.arange(h) / h * cells_y
-    x = np.arange(w) / w * cells_x
-    y0, x0 = y.astype(int), x.astype(int)
-    fy, fx = (y - y0)[:, None], (x - x0)[None, :]
-    fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
-    y1, x1 = (y0 + 1) % cells_y, (x0 + 1) % cells_x
-    top = grid[y0][:, x0] * (1 - fx) + grid[y0][:, x1] * fx
-    low = grid[y1][:, x0] * (1 - fx) + grid[y1][:, x1] * fx
-    return top * (1 - fy) + low * fy
-
-
-def wood(size, dark, light, figure):
-    """Maserung läuft entlang u. figure steuert die geflammten Querbänder."""
-    h = w = size
-    warp = noise(h, w, 4, 3) * 2 + noise(h, w, 9, 6) * 0.7
-    v = np.arange(h)[:, None] / h
-    u = np.arange(w)[None, :] / w
-    grain = 0.5 + 0.5 * np.sin(2 * np.pi * (v * 11 + warp * 1.3))
-    fibre = noise(h, w, size // 3, 10) * 0.6 + noise(h, w, size // 2, 24) * 0.4
-    flame = 0.5 + 0.5 * np.sin(2 * np.pi * (u * 13 + warp * 0.8 + v * 2))
-    patch = noise(h, w, 4, 5)
-    t = 0.16 * grain + 0.42 * fibre + figure * (flame - 0.5) * patch + 0.34 * noise(h, w, 5, 3) + 0.06
-    t = np.clip(t, 0, 1)[..., None]
-    pores = (noise(h, w, size // 2, 40) > 0.86)[..., None] * 0.06
-    return np.array(dark) * (1 - t) + np.array(light) * t - pores
-
-
-def leather(w, h, width, depth):
-    """Leder mit umlaufender Goldprägung, passgenau für die Einlage."""
-    base = np.array([0.36, 0.045, 0.085])
-    mottled = noise(h, w, 5, 9) * 0.5 + noise(h, w, 14, 26) * 0.3
-    pebble = noise(h, w, h // 4, w // 4) * 0.2
-    img = base * (0.62 + 0.75 * (mottled + pebble))[..., None]
-    x = (np.arange(w) + 0.5) / w * width
-    y = (np.arange(h) + 0.5) / h * depth
-    ex = np.minimum(x, width - x)[None, :]
-    ey = np.minimum(y, depth - y)[:, None]
-    edge = np.minimum(ex, ey)
-    along = np.where(ex < ey, y[:, None], x[None, :])
-    worn = 0.55 + 0.45 * noise(h, w, 20, 40)
-    gold = (np.abs(edge - 0.018) < 0.0013) | (np.abs(edge - 0.043) < 0.0013)
-    wave = 0.0305 + 0.006 * np.sin(along / 0.024 * 2 * np.pi)
-    gold |= np.abs(edge - wave) < 0.0016
-    gold |= ((along % 0.024) - 0.012) ** 2 + (edge - 0.0305) ** 2 < 0.0022**2
-    k = (gold * worn)[..., None]
-    img = img * (1 - k) + np.array([0.86, 0.64, 0.27]) * k
-    img[edge < 0.004] *= 0.5
-    return img
 
 
 parts = {}
@@ -170,17 +120,20 @@ def lathe(profile, x, y, z, mat, n=20):
 
 
 reset()
-frame = material("Holz", roughness=0.32,
-                 tex=image("holz", wood(1024, (0.36, 0.15, 0.045), (0.74, 0.40, 0.15), 0.08)))
-veneer = material("Furnier", roughness=0.27,
-                  tex=image("furnier", wood(1024, (0.46, 0.22, 0.065), (0.86, 0.56, 0.25), 0.42)))
-knob = material("Knauf", roughness=0.25,
-                tex=image("knauf", wood(128, (0.22, 0.07, 0.025), (0.46, 0.19, 0.07), 0.1)))
-brass = material("Messing", (0.72, 0.47, 0.16), roughness=0.3, metallic=1.0)
-shadow = material("Fuge", (0.018, 0.008, 0.004), roughness=0.9)
+# Massivholz und Furnier tragen eine Lackschicht, das Leder ist nur leicht gewachst.
+frame = scanned("Holz", scan("sapele_veneer_02_diff", 2048, (0.305, 0.150, 0.080), 2.4),
+                scan("sapele_veneer_02_nor", 1024), scan("sapele_veneer_02_arm", 1024),
+                bump=0.5, rough=0.72, coat=0.55, coat_rough=0.16)
+veneer = scanned("Furnier", scan("rosewood_veneer1_diff", tone=(0.90, 1.02, 1.12)), scan("rosewood_veneer1_nor", 1024),
+                 scan("rosewood_veneer1_arm", 1024), bump=0.8, rough=1.0, coat=0.7, coat_rough=0.10)
+knob = scanned("Knauf", scan("sapele_veneer_02_diff", 512, (0.19, 0.085, 0.045), 2.0), coat=0.8, coat_rough=0.08)
+brass = material("Messing", (0.70, 0.44, 0.15), roughness=0.27, metallic=1.0)
+gold = material("Gold", (0.86, 0.56, 0.17), roughness=0.34, metallic=1.0)
+shadow = material("Fuge", (0.010, 0.005, 0.003), roughness=0.9)
 
 LW, LD = 1.56, 0.70
-inlay = material("Leder", roughness=0.48, tex=image("leder", leather(2048, 920, LW, LD)))
+inlay = scanned("Leder", scan("leather_red_03_diff", 1024, (0.315, 0.058, 0.066), 2.6),
+                scan("leather_red_03_nor", 1024), scan("leather_red_03_arm", 1024), bump=2.6, rough=0.90)
 
 # Platte mit profilierter Kante. Die Oberseite liegt bei H, das Leder bündig darin.
 loft(breakfront, [(-0.012, H - 0.046), (0.0, H - 0.042), (0.004, H - 0.036), (0.006, H - 0.032),
@@ -191,9 +144,58 @@ ly = 0.02
 corners = [(-LW / 2, ly - LD / 2), (LW / 2, ly - LD / 2), (LW / 2, ly + LD / 2), (-LW / 2, ly + LD / 2)]
 face = bm.faces.new([bm.verts.new((x, y, H)) for x, y in corners])
 layer = bm.loops.layers.uv.new("UVMap")
-for loop, uv in zip(face.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-    loop[layer].uv = uv
+for loop, (x, y) in zip(face.loops, corners):
+    loop[layer].uv = (x / 0.42, y / 0.42)
+bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=7, use_grid_fill=True)
 add(bm, inlay)
+
+
+def ribbon(path, width, z=H + 0.00025):
+    """Geschlossenes, flaches Band entlang path."""
+    bm = bmesh.new()
+    n, rows = len(path), []
+    for i, p in enumerate(path):
+        d = (path[(i + 1) % n] - path[i - 1]).normalized()
+        side = Vector((-d.y, d.x)) * width / 2
+        rows.append([bm.verts.new((*(p + k * side), z)) for k in (1, -1)])
+    for i in range(n):
+        a, b = rows[i], rows[(i + 1) % n]
+        bm.faces.new((a[0], a[1], b[1], b[0]))
+    if sum(f.normal.z for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    uv_box(add(bm, gold), 0.1)
+
+
+def frame_path(inset, step=0.0):
+    """Rechteck im Abstand inset zur Lederkante, mit Zwischenpunkten alle step Meter."""
+    x, y = LW / 2 - inset, LD / 2 - inset
+    pts = [Vector(p) for p in ((-x, -y), (x, -y), (x, y), (-x, y))]
+    if not step:
+        return [p + Vector((0, ly)) for p in pts]
+    out = []
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        n = round((b - a).length / step)
+        out += [a.lerp(b, i / n) + Vector((0, ly)) for i in range(n)]
+    return out
+
+
+# Goldprägung: zwei Linien, dazwischen eine Welle mit Punkten in den Bögen
+for inset, width in ((0.016, 0.0024), (0.0195, 0.0008), (0.0440, 0.0014)):
+    ribbon(frame_path(inset), width)
+base = frame_path(0.0315, 0.003)
+wave = []
+for i, p in enumerate(base):
+    d = (base[(i + 1) % len(base)] - base[i - 1]).normalized()
+    wave.append(p + Vector((-d.y, d.x)) * 0.0062 * math.sin(i / 8 * 2 * math.pi))
+ribbon(wave, 0.0014)
+bm = bmesh.new()
+for i, p in enumerate(base):
+    if i % 8 in (2, 6):
+        d = (base[(i + 1) % len(base)] - base[i - 1]).normalized()
+        c = p - Vector((-d.y, d.x)) * 0.0012 * (1 if i % 8 == 2 else -1)
+        ring = [(c.x + 0.0017 * math.cos(t), c.y + 0.0017 * math.sin(t), H + 0.00025) for t in np.linspace(0, 2 * math.pi, 9)[:-1]]
+        bm.faces.new([bm.verts.new(q) for q in ring])
+uv_box(add(bm, gold), 0.1)
 
 # Zarge mit drei Schubladen
 FY, BY = -D / 2 + 0.045, D / 2 - 0.045
@@ -211,10 +213,24 @@ for s in (-1, 1):
     cube(x0, x1, FY - 0.009, BY + 0.009, Z_FRIEZE - 0.012, Z_FRIEZE + 0.004, frame, 0.004, along="y", segments=3)
 
 
+VENEER = 1.9  # Kachelbreite des Furniers in Metern
+AXES = {-1: 0.400, 0: 0.7036, 1: 0.550}  # Spiegelachsen im Furnierbild für links, Mitte, rechts
+
+
+def book_match(obj, middle):
+    """Furnier spiegelbildlich zur Schubladenmitte. Die Zeichnung läuft über alle Fronten durch."""
+    layer = obj.data.uv_layers[0]
+    axis = AXES[round(math.copysign(1, middle)) if abs(middle) > 0.1 else 0]
+    for loop in obj.data.loops:
+        co = obj.data.vertices[loop.vertex_index].co
+        layer.data[loop.index].uv = (axis + (co.x - middle) / VENEER, 0.48 + co.z / VENEER)
+
+
 def drawer(x0, x1, z0, z1, y, lock=False):
     cube(x0, x1, y - 0.0012, y + 0.01, z0, z1, shadow, 0)
     m = 0.0035
-    cube(x0 + m, x1 - m, y - 0.009, y + 0.01, z0 + m, z1 - m, veneer, 0.0025, scale=0.42)
+    front = cube(x0 + m, x1 - m, y - 0.009, y + 0.01, z0 + m, z1 - m, veneer, 0.0025, scale=VENEER)
+    book_match(front, (x0 + x1) / 2)
     # Halbrunde Leiste rund um die Front
     b, t = 0.007, y - 0.0135
     for a0, a1, c0, c1, along in ((x0 + m, x1 - m, z0 + m, z0 + m + b, "x"),
@@ -261,7 +277,7 @@ for s in (-1, 1):
         cube(a, b, fy0, fy0 + w, fz0, fz1, frame, 0.003, along="z")
         cube(a, b, fy1 - w, fy1, fz0, fz1, frame, 0.003, along="z")
         a, b = sorted((side, side + sign * 0.0015))
-        cube(a, b, fy0 + w, fy1 - w, fz0 + w, fz1 - w, veneer, 0, along="z", scale=0.5)
+        cube(a, b, fy0 + w, fy1 - w, fz0 + w, fz1 - w, veneer, 0, along="y", scale=VENEER)
 
     def plinth(o, x0=x0, x1=x1):
         return rounded(x0 - o, x1 + o, FY - o, BY + o, 0.03)
@@ -269,21 +285,25 @@ for s in (-1, 1):
     loft(plinth, [(0.018, 0.0), (0.020, 0.004), (0.020, 0.062), (0.017, 0.069), (0.011, 0.073),
                   (0.009, 0.079), (0.003, 0.084), (-0.004, 0.086)], frame)
 
-# Je Material ein Objekt, damit wenige Draw Calls entstehen
-for name, objs in parts.items():
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in objs:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = objs[0]
-    bpy.ops.object.join()
-    joined = bpy.context.view_layer.objects.active
-    joined.name = f"Desk_{name}"
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
+# Alles in ein Objekt, dann Kontaktschatten backen. Der Computer steht dabei auf dem Tisch,
+# die Tomatenkiste nicht, weil sie hochgehoben wird.
+desk = join([o for objs in parts.values() for o in objs], "Desk")
+bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
+co = np.array([v.co for v in desk.data.vertices])
+print("BOUNDS", co.min(0).round(3), co.max(0).round(3))
 
-export("desk", export_image_format="JPEG", export_image_quality=82)
-for o in bpy.context.scene.objects:
-    zs = [(o.matrix_world @ v.co) for v in o.data.vertices]
-    print("BOUNDS", o.name, [round(f(c[i] for c in zs), 3) for i in range(3) for f in (min, max)])
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, "computer.glb"))
+guests = [o for o in bpy.data.objects if o not in before]
+for o in guests:
+    if o.parent is None:
+        o.location.z += H
+bpy.ops.mesh.primitive_plane_add(size=8)
+guests.append(bpy.context.object)
+bake_ao(desk, 2048, 40, distance=0.28)
+for o in guests:
+    bpy.data.objects.remove(o)
+export("desk", export_image_format="WEBP", export_image_quality=90)
 
 if "--" in sys.argv:
     out = sys.argv[sys.argv.index("--") + 1]

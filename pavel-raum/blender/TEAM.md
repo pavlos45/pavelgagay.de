@@ -8,17 +8,18 @@ Jeder Teil ist ein Skript, das ohne Oberfläche läuft und genau ein GLB schreib
 
 | Karte | Besitzer | Dateien | Maße und Vertrag | Limit |
 | --- | --- | --- | --- | --- |
-| desk | Hauptsession | `blender/desk.py`, `public/models/desk.glb` | Ursprung am Boden in der Mitte. 1,80 x 0,95, Oberseite genau z = 0,78. Schubladen zeigen nach -Y. | 40k Dreiecke, 3 MB |
-| computer | Agent Computer | `blender/computer.py`, `public/models/computer.glb` | z = 0 ist die Tischoberfläche. Grundfläche in x ±0,72, y -0,40 bis +0,38. Enthält ein eigenes Mesh `Screen` (siehe unten). | 60k Dreiecke, 3 MB |
+| desk | Hauptsession | `blender/desk.py`, `public/models/desk.glb` | Ursprung am Boden in der Mitte. 1,80 x 0,95, Oberseite genau z = 0,78. Schubladen zeigen nach -Y. | 40k Dreiecke, 6 MB |
+| computer | Agent Computer | `blender/computer.py`, `public/models/computer.glb` | z = 0 ist die Tischoberfläche. Grundfläche in x ±0,72, y -0,40 bis +0,38, nur das Netzkabel läuft hinten über die Kante. Enthält ein eigenes Mesh `Screen` (siehe unten). | 60k Dreiecke, 3 MB |
 | city | Agent Stadt | `blender/city.py`, `public/models/city.glb` | Boden z = 0. Bereich x ±3, y -5 bis +3 bleibt flacher, freier Asphalt. | 80k Dreiecke, 4 MB |
 | integration | Hauptsession | `src/*`, `blender/common.py`, diese Datei | lädt die drei GLBs, Licht, Himmel, Kamera | Zoom, Klick und Rückweg funktionieren |
 
-`Screen`: ein senkrechtes Rechteck aus 2 Dreiecken, 0,40 x 0,30 (4:3), Normale nach -Y, Objekt-Ursprung
+`Screen`: ein senkrechtes Rechteck aus 2 Dreiecken, 0,60 x 0,3375 (16:9), Normale nach -Y, Objekt-Ursprung
 in der Rechteckmitte, Rotation 0, Skalierung 1. Davor liegt keine Geometrie. Dort erscheint pavel-os.
 
 ## Stil
 
-- Tisch und Computer: detailliert, gefaste Kanten, PBR, eigene prozedurale Texturen.
+- Tisch und Computer: fotorealistisch, PBR, Materialscans von Poly Haven (CC0), in Cycles gebackene Kontaktschatten.
+- Licht: goldene Stunde nach Regen, Sonne tief links hinter dem Betrachter, nasser Asphalt.
 - Stadt: Low-Poly, flache Flächen, grobe Pixel-Texturen (Nearest), leicht entsättigte Farben.
 - Eigene Entwürfe: keine echten Firmenlogos oder Marken, keine Modelle, Texturen oder Figuren aus
   Spielen. Schilder tragen erfundene Namen. Das Street-View-Bild ist nur Vorlage für die Anordnung,
@@ -31,5 +32,5 @@ Skript läuft ohne Fehler, GLB hält Limit und Maße ein, gerenderte Vorschau wu
 ## Schnittstelle Stadt und Webseite
 
 - Leere Objekte `Lens_<main|cross>_<0 grün, 1 gelb, 2 rot>_n`, `Blink_n` und `Glint_n` markieren Lichter.
-- Die Materialien `shade`, `puddle`, `gloss`, `slab` und `shop` ersetzt oder ändert `src/room.js`.
+- Die Materialien `asphalt`, `shade`, `gloss`, `slab` und `shop` ersetzt oder ändert `src/room.js`.
 - Die Sonnenrichtung steht in `src/room.js` (`SUN`) und `blender/city.py` (`SHADOW`), immer beide ändern.

@@ -6,8 +6,8 @@ import {
 import { createCameraRig } from "./cameraRig.js";
 import { loadRoom } from "./room.js";
 
-const SCREEN_PIXELS = 1280;
-const MAX_PIXELS = 5_000_000;
+const SCREEN_PIXELS = 1706; // bei 16:9 sind das 960 Zeilen
+const MAX_PIXELS = 4_000_000;
 const LEAVE_MARGIN = 28; // Pixel neben dem Bildschirm, die noch dazugehören
 const LEAVE_DELAY = 220; // Millisekunden
 const OS_URL = import.meta.env.VITE_OS_URL;
@@ -40,10 +40,11 @@ const start = async () => {
   });
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
   app.append(cssRenderer.domElement, renderer.domElement);
   const canvas = renderer.domElement;
 
-  const { room, pick, tomatoes, screenArea, update } = await loadRoom(renderer);
+  const { room, pick, tomatoes, screenArea, update, reflect } = await loadRoom(renderer);
   // Tisch, Computer und Stadt stehen still (Passanten bringen eigene Schatten mit), also reicht eine einmalige Schattenberechnung.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
@@ -212,6 +213,7 @@ const start = async () => {
   });
 
   const render = () => {
+    reflect(camera);
     renderer.render(room, camera);
     cssRenderer.render(cssScene, camera);
   };

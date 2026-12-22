@@ -5,7 +5,9 @@
 - `npm run dev`: http://localhost:5174 (`pavel-os` muss auf Port 3000 laufen)
 - `VITE_OS_URL=https://… npm run build`: Produktions-Build mit der Adresse von `pavel-os`
 
-`src/room.js` lädt die vier Modelle aus `public/models` und setzt Licht und Himmel.
+`src/room.js` lädt die vier Modelle aus `public/models` und setzt das Licht (goldene Stunde).
+`src/sky.js` zeichnet den Himmel, `src/ground.js` den nassen Asphalt mit echtem Spiegelbild.
+`src/skyTitle.js` blendet nach dem Start kurz „Located in Berlin“ im Himmel ein.
 `src/lights.js` schaltet Ampeln und Warnlampen und setzt Sonnenblitze.
 `src/crowd.js` enthält die Passanten: `PATHS` sind die Wege, `CAST` ist die Besetzung.
 Bedienung: Klick auf den Monitor öffnet ihn, Klick daneben oder Esc führt zurück.
@@ -18,3 +20,6 @@ Die Modelle entstehen aus Skripten in `blender/` (Maße und Stil: `blender/TEAM.
 Nach einer Änderung neu erzeugen, `<teil>` ist `desk`, `computer`, `city` oder `tomatoes`:
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/<teil>.py
+
+`desk` nach `computer` erzeugen: Der Computer wirft gebackene Kontaktschatten auf das Leder.
+Holz-, Leder- und Asphaltscans in `blender/textures` und `public/textures` stammen von Poly Haven (CC0).

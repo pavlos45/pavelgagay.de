@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { dryShade } from "./ground.js";
 import { Ragdoll } from "./ragdoll.js";
 
 // Koordinaten wie auf der Webseite: x rechts, z zum Betrachter. Der Tisch steht bei 0/0,
@@ -187,14 +188,14 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
   );
   const shadows = new THREE.InstancedMesh(
     box,
-    new THREE.MeshBasicMaterial({
-      color: 0x0b1420,
-      opacity: 0.5,
+    dryShade(new THREE.MeshBasicMaterial({
+      color: 0x0a1c2c,
+      opacity: 0.55,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
       ...shadeStencil,
-    }),
+    })),
     count,
   );
   for (const mesh of [people, shadows]) {
@@ -445,5 +446,5 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
 
   const group = new THREE.Group();
   group.add(people, shadows);
-  return { group, update, raycast, touch, hit };
+  return { group, shadows, update, raycast, touch, hit };
 };

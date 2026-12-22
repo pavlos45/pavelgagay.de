@@ -123,7 +123,7 @@ export const createTomatoes = ({ crate, crowd, targets, screen, refreshShadows }
   const vector = new THREE.Vector3();
   const position = new THREE.Vector3();
 
-  const solid = (hit) => hit.object.material.name !== "shade";
+  const solid = (hit) => !["shade", "Gold"].includes(hit.object.material.name);
 
   // Steht der Klecks über eine Kante hinaus, wird er kleiner.
   const fitSize = (point, normal, size, object) => {

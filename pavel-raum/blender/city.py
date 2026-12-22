@@ -149,10 +149,25 @@ MATS = {"palette": material("palette", roughness=0.85, tex=image("palette", atla
 for key, (px, _, _) in TILED.items():
     rough = 0.35 if key in ("slab", "shop") else 0.9
     MATS[key] = material(key, roughness=rough, tex=image(key, px), nearest=True)
+# Abends brennt hinter einigen Fenstern Licht: (Zeilen, Spalten, Fensterhöhe, Fensterbreite, Anteil)
+WINDOWS = {"ribbon": ((5, 21), range(1, 32, 4), 8, 3, 0.30), "shop": ((3, 19), range(1, 48, 8), 13, 7, 0.55),
+           "slab": (range(2, 48, 6), range(1, 48, 4), 4, 3, 0.16), "block": ((4, 20), range(2, 32, 8), 8, 4, 0.40)}
+lamp_rng = np.random.default_rng(12)
+for key, (rows, cols, h, w, share) in WINDOWS.items():
+    px = np.zeros_like(TILED[key][0])
+    for r in rows:
+        for c in cols:
+            if lamp_rng.random() < share:
+                px[r:r + h, c:c + w] = np.array([1.0, 0.72, 0.38]) * lamp_rng.uniform(0.45, 0.95)
+    nodes, links = MATS[key].node_tree.nodes, MATS[key].node_tree.links
+    node = nodes.new("ShaderNodeTexImage")
+    node.image, node.interpolation = image(f"{key}_lit", px), "Closest"
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    links.new(node.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 1.0
 # Eigene Materialien, weil die Webseite sie besonders behandelt
 GLOSSY = {"glass", "glassdark", "lampglass"}
 MATS["gloss"] = material("gloss", roughness=0.12, tex=bpy.data.images["palette"], nearest=True)
-MATS["puddle"] = material("puddle", (0.05, 0.055, 0.06), roughness=0.03)
 MATS["shade"] = material("shade", (0, 0, 0), roughness=1)
 
 # --- Geometrie-Baukasten -----------------------------------------------------
@@ -191,7 +206,7 @@ def face(c, pts, M=ID, key=None):
         RECORD.extend(world)
 
 
-SHADOW = Vector((9 / 14, 10 / 14))  # Schattenversatz je Meter Höhe, passend zur Sonne in room.js
+SHADOW = Vector((12 / 6.6, 7.5 / 6.6))  # Schattenversatz je Meter Höhe, passend zur Sonne in room.js
 
 
 def shaded(ground, build, *args, **kwargs):
@@ -355,17 +370,6 @@ dashes("line", P(-3, 13.5), P(15, 10.5), 0.14, 0.7, 0.6)
 dashes("line", P(-30, 21), P(-2, 25), 0.16, 1.4, 1.4)
 strip("lineyellow", P(-1, 17), P(9, 24), 0.16)
 strip("lineyellow", P(3, 14.5), P(12.5, 20), 0.16)
-for x, y, rx, ry, turn in ((-2.7, 2.5, 1.25, 0.6, 12), (2.3, 3.7, 1.0, 0.5, -20),
-                           (-5.3, 5.3, 1.5, 0.6, 8), (0.1, 6.2, 1.7, 0.55, -6),
-                           (-9.2, 7.6, 1.6, 0.7, 15), (2.4, -0.9, 0.75, 0.42, 30),
-                           (-2.2, -1.1, 0.6, 0.34, -15), (-13.5, 12.5, 2.4, 0.9, 20)):
-    ring_pts = []
-    for i in range(26):
-        a, k = 6.28319 * i / 26, random.uniform(0.9, 1.04) + 0.12 * math.sin(3 * 6.28319 * i / 26 + x)
-        q = Vector((rx * k * math.cos(a), ry * k * math.sin(a), 0))
-        q.rotate(Matrix.Rotation(math.radians(turn), 3, "Z"))
-        ring_pts.append(q + Vector((x, y, 0.018)))
-    face("black", ring_pts, key="puddle")
 flat = Matrix.Rotation(math.radians(-90), 4, "X")
 text("lineyellow", "BUS", 1.5, Matrix.Translation(P(5.2, 16.2, 0.015))
      @ Matrix.Rotation(math.radians(6), 4, "Z") @ flat, stretch=2.2)
@@ -845,7 +849,7 @@ for key, (verts, faces, coords) in BATCH.items():
     obj = bpy.data.objects.new(f"City_{key}", mesh)
     bpy.context.scene.collection.objects.link(obj)
     inside = [v for v in verts if abs(v[0]) < 3 and -5 < v[1] < 3 and v[2] > 0.001]
-    if inside and key not in ("puddle", "shade"):
+    if inside and key != "shade":
         print(f"WARNUNG {key}: {len(inside)} Punkte im freien Bereich", inside[0])
 for name, M in MARKERS:
     empty = bpy.data.objects.new(name, None)

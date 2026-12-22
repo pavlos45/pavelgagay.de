@@ -1,67 +1,61 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createCrowd } from "./crowd.js";
+import { createGround, dryShade } from "./ground.js";
 import { createLights } from "./lights.js";
+import { createSky } from "./sky.js";
+import { createSkyTitle } from "./skyTitle.js";
 import { createTomatoes } from "./tomatoes.js";
 
 // Oberkante des Schreibtischs, siehe blender/TEAM.md.
 const DESK_HEIGHT = 0.78;
-const SUN = new THREE.Vector3(-9, 14, 10); // auch in blender/city.py als SHADOW
+const SUN = new THREE.Vector3(-12, 6.6, 7.5); // auch in blender/city.py als SHADOW
 
-// Schatten dunkeln jede Stelle nur einmal ab, Pfützen merken sich ihre Fläche.
+// Schatten dunkeln jede Stelle nur einmal ab.
 const SHADE_STENCIL = {
   stencilWrite: true,
   stencilRef: 1,
   stencilFunc: THREE.NotEqualStencilFunc,
   stencilZPass: THREE.ReplaceStencilOp,
 };
-const PUDDLE = { ...SHADE_STENCIL, stencilRef: 2, stencilFunc: THREE.AlwaysStencilFunc };
-const IN_PUDDLE = { stencilWrite: true, stencilRef: 2, stencilFunc: THREE.EqualStencilFunc };
 
-const createSky = () =>
-  new THREE.Mesh(
-    new THREE.SphereGeometry(350, 24, 16),
-    new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        top: { value: new THREE.Color(0x2f7bd0) },
-        horizon: { value: new THREE.Color(0xc6e0f4) },
-      },
-      vertexShader: `
-        varying vec3 dir;
-        void main() {
-          dir = normalize(position);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }`,
-      fragmentShader: `
-        uniform vec3 top;
-        uniform vec3 horizon;
-        varying vec3 dir;
-        void main() {
-          float h = pow(clamp(normalize(dir).y, 0.0, 1.0), 0.55);
-          gl_FragColor = vec4(mix(horizon, top, h), 1.0);
-          #include <colorspace_fragment>
-        }`,
-    }),
-  );
+// Zwei Sonnen aus derselben Richtung teilen sich die Szene: Die erste hat eine feine
+// Schattenkarte nur für den Tisch, die zweite eine weite für die Straße. Jeder Punkt
+// bekommt genau eine davon.
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(
+  /(getDirectionalLightInfo\( directionalLight, directLight \);)/,
+  `$1
+    #if NUM_DIR_LIGHTS == 2
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2
+      {
+        vec2 desk = abs( vDirectionalShadowCoord[ 0 ].xy / vDirectionalShadowCoord[ 0 ].w - 0.5 );
+        float inside = step( max( desk.x, desk.y ), 0.495 );
+        directLight.color *= UNROLLED_LOOP_INDEX == 0 ? inside : 1.0 - inside;
+      }
+      #elif UNROLLED_LOOP_INDEX == 0
+        directLight.color *= 0.0;
+      #endif
+    #endif`,
+);
 
-const createSun = () => {
-  const sun = new THREE.DirectionalLight(0xffe9c8, 4.2);
-  sun.position.copy(SUN);
+const createSun = (reach, target, radius) => {
+  const sun = new THREE.DirectionalLight(0xffa552, 8.5);
+  sun.target.position.copy(target);
+  sun.position.copy(SUN).normalize().multiplyScalar(45).add(target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
-  sun.shadow.bias = -0.0002;
-  sun.shadow.normalBias = 0.01;
+  sun.shadow.bias = -0.00015;
+  sun.shadow.normalBias = reach * 0.0006;
+  sun.shadow.radius = radius;
   Object.assign(sun.shadow.camera, {
-    left: -20,
-    right: 20,
-    top: 20,
-    bottom: -20,
+    left: -reach,
+    right: reach,
+    top: reach,
+    bottom: -reach,
     near: 1,
-    far: 70,
+    far: 90,
   });
-  return sun;
+  return [sun, sun.target];
 };
 
 export const loadRoom = async (renderer) => {
@@ -83,48 +77,44 @@ export const loadRoom = async (renderer) => {
   crate.rotation.y = -0.1;
 
   const room = new THREE.Scene();
-  room.fog = new THREE.Fog(0xb9d8f2, 110, 340);
-  const sky = createSky();
+  room.fog = new THREE.Fog(0xd99a78, 45, 330);
+  const sky = createSky(SUN);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const skyScene = new THREE.Scene();
-  skyScene.add(sky);
+  skyScene.add(sky.mesh);
   room.environment = pmrem.fromScene(skyScene, 0, 1, 500).texture;
-  room.environmentIntensity = 0.75;
+  room.environmentIntensity = 0.9;
 
   const special = {};
   city.traverse((node) => {
     if (node.isMesh) special[node.material.name] = node;
   });
-  const { shade, puddle, gloss, slab, shop } = special;
-  shade.material = new THREE.MeshBasicMaterial({
-    color: 0x0b1420,
-    opacity: 0.5,
+  const { asphalt, shade, gloss, slab, shop } = special;
+  shade.material = dryShade(new THREE.MeshBasicMaterial({
+    color: 0x0a1c2c,
+    opacity: 0.55,
     transparent: true,
     depthWrite: false,
     ...SHADE_STENCIL,
-  });
+  }));
   shade.renderOrder = 1;
-  puddle.material = new THREE.MeshStandardMaterial({
-    color: 0x9fb2c0,
-    roughness: 0.04,
-    metalness: 0.85,
-    transparent: true,
-    opacity: 0.86,
-    ...PUDDLE,
-  });
-  puddle.renderOrder = 2;
-  shade.castShadow = puddle.castShadow = false;
-  shade.receiveShadow = puddle.receiveShadow = false;
+  shade.castShadow = shade.receiveShadow = false;
   Object.assign(gloss.material, { roughness: 0.08, metalness: 0.35 });
   Object.assign(slab.material, { roughness: 0.14, metalness: 0.55 });
   Object.assign(shop.material, { roughness: 0.16, metalness: 0.4 });
 
-  room.add(sky, city, createSun());
+  const flat = [shade]; // liegt auf dem Boden und fehlt deshalb im Spiegelbild
+  const ground = await createGround(asphalt, flat);
+  room.add(
+    sky.mesh,
+    city,
+    ...createSun(1.25, new THREE.Vector3(0, 0.75, 0), 1.6),
+    ...createSun(24, new THREE.Vector3(2, 0, -6), 1),
+  );
   room.updateMatrixWorld(true);
 
-  // Einmalige Rundum-Aufnahme der Straße: Lack, Glas und Pfützen spiegeln die echte Umgebung.
-  puddle.visible = false;
+  // Einmalige Rundum-Aufnahme der Straße: Lack und Glas spiegeln die echte Umgebung.
   const capture = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
   const eye = new THREE.CubeCamera(0.2, 500, capture);
   eye.position.set(0, 0.9, 0);
@@ -136,10 +126,12 @@ export const loadRoom = async (renderer) => {
   room.environmentIntensity = 0.95;
   capture.dispose();
   pmrem.dispose();
-  puddle.visible = true;
 
-  const lights = createLights(city, IN_PUDDLE);
+  const title = createSkyTitle();
+  room.add(title.mesh);
+  const lights = createLights(city);
   const crowd = createCrowd(SUN, SHADE_STENCIL, lights.canWalk);
+  flat.push(crowd.shadows);
   const tomatoes = createTomatoes({
     crate,
     crowd,
@@ -147,9 +139,14 @@ export const loadRoom = async (renderer) => {
     screen: computer.getObjectByName("Screen"),
     refreshShadows: () => (renderer.shadowMap.needsUpdate = true),
   });
+  // Der Bildschirm leuchtet schwach auf Tastatur und Leder. Das iframe selbst kann das nicht.
+  const glow = new THREE.PointLight(0xdfe8ff, 0.16, 1.1, 1.6);
+  glow.position.set(0, DESK_HEIGHT + 0.3, 0.1);
+  room.add(glow);
   room.add(desk, computer, crate, lights.group, crowd.group, tomatoes.group);
   room.updateMatrixWorld(true);
 
+  const reflectedScreen = new THREE.MeshBasicMaterial({ color: 0xdfe3e8 });
   // Schreibt Alpha 0 und gibt so den Blick auf den iframe hinter dem Canvas frei.
   const screen = computer.getObjectByName("Screen");
   // glare legt aus der Ferne einen schwachen Sonnenschimmer auf das Glas.
@@ -190,8 +187,12 @@ export const loadRoom = async (renderer) => {
       return raycaster.intersectObject(screen).length ? "screen" : null;
     },
     // closeness: 0 in der Übersicht, 1 direkt vor dem Bildschirm
+    // Vor jedem Bild: Spiegelbild der Szene im nassen Boden.
+    reflect: (camera) => ground.reflect(renderer, room, camera, [screen, reflectedScreen]),
     update: (dt, camera, closeness) => {
       glare.value = 1 - closeness;
+      sky.update(dt);
+      title.update(dt);
       lights.update(dt, camera);
       // Wer den Computer bedient, hat Ruhe: Passanten halten beim Heranfahren an.
       crowd.update(dt * (1 - closeness), camera);
