@@ -43,9 +43,10 @@ jobs:
           cp -R pavel-raum/dist out/raum
           mv out/raum/index.html out/index.html
           echo pavelgagay.de > out/CNAME
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: out
+          include-hidden-files: true # .index ist das Dateiverzeichnis von pavel-os
   deploy:
     needs: build
     runs-on: ubuntu-latest
