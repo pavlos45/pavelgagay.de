@@ -1,0 +1,57 @@
+# Baut pavel-os und die 3D-Szene (pavel-raum) und veröffentlicht beides auf pavelgagay.de.
+# Die Szene liegt auf /, pavel-os auf /os.html.
+name: Website
+
+on:
+  push:
+    branches: [version/desktop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: yarn
+      - name: pavel-os bauen
+        run: |
+          yarn install --frozen-lockfile
+          yarn build
+      - name: 3D-Szene bauen
+        working-directory: pavel-raum
+        env:
+          VITE_OS_URL: /os.html
+        run: |
+          npm ci
+          npm run build -- --base=/raum/
+      - name: Zusammenführen
+        run: |
+          mv out/index.html out/os.html
+          cp -R pavel-raum/dist out/raum
+          mv out/raum/index.html out/index.html
+          echo pavelgagay.de > out/CNAME
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
