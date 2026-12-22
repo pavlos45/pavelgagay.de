@@ -1,89 +1,52 @@
-import { REDUCED_MOTION_PERCENT } from "components/system/Desktop/Wallpapers/constants";
-import { type WallpaperConfig } from "components/system/Desktop/Wallpapers/types";
+import { CSS, HTML } from "components/system/Desktop/Wallpapers/Dragon/art";
 
-const RIV_URL = "/System/Dragon/dragon.riv";
-// Self-hosted instead of unpkg; must match the installed @rive-app/canvas version
-const WASM_URL = "/System/Dragon/rive.wasm";
-
-// Red ASCII dragon (Rive). Its state machine wakes it while the pointer is over it
-const Dragon = async (
-  el: HTMLElement | null,
-  _config?: WallpaperConfig,
-  fallback?: () => void
-): Promise<void> => {
+// Red ASCII dragon. Greets on load, breathes fire while the pointer is over it
+const Dragon = (el: HTMLElement | null): void => {
   if (!el) return;
 
-  const { matches: prefersReducedMotion } = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
+  // A second load can start before the first import resolves
+  window.WallpaperDestroy?.();
+
+  const stage = document.createElement("div");
+  const style = document.createElement("style");
+  const dragon = document.createElement("div");
+
+  stage.className = "dragon-stage";
+  style.textContent = CSS;
+  dragon.className = "dragon";
+  dragon.setAttribute("role", "img");
+  dragon.setAttribute(
+    "aria-label",
+    "Roter ASCII-Drache. Er sagt: Hi, ich bin Pavels Drache. Womit fangen wir an?"
   );
-  // Fall back to Space, not the generic fallback: as the default wallpaper that
-  // would go to an empty slideshow, which loops straight back here
-  const showSpace = (): void => {
-    window.WallpaperDestroy?.();
-    import("components/system/Desktop/Wallpapers/Space")
-      .then(({ default: Space }) =>
-        Space(
-          el,
-          { speed: prefersReducedMotion ? REDUCED_MOTION_PERCENT : 1 },
-          fallback
-        )
-      )
-      .catch(fallback);
+  dragon.innerHTML = HTML;
+  stage.append(style, dragon);
+  el.append(stage);
+
+  // Icons and windows cover the dragon, so :hover would never match
+  const onMove = ({ clientX, clientY }: MouseEvent): void => {
+    const { bottom, left, right, top } = dragon.getBoundingClientRect();
+
+    dragon.classList.toggle(
+      "awake",
+      clientX >= left && clientX <= right && clientY >= top && clientY <= bottom
+    );
+  };
+  const onOut = ({ relatedTarget }: MouseEvent): void => {
+    if (!relatedTarget) dragon.classList.remove("awake");
   };
 
-  try {
-    const { Alignment, Fit, Layout, Rive, RuntimeLoader } =
-      await import("@rive-app/canvas");
-    const canvas = document.createElement("canvas");
+  window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("pointerdown", onMove, { passive: true });
+  document.addEventListener("mouseout", onOut);
 
-    RuntimeLoader.setWasmUrl(WASM_URL);
-    canvas.style.backgroundColor = "#fff";
-    canvas.setAttribute("aria-hidden", "true");
-    el.append(canvas);
-
-    const rive = new Rive({
-      artboard: "Dragon Wallpaper",
-      autoBind: true,
-      // Reduced motion: first frame only, the state machine never advances
-      autoplay: !prefersReducedMotion,
-      canvas,
-      layout: new Layout({ alignment: Alignment.Center, fit: Fit.Contain }),
-      onLoad: () => rive.resizeDrawingSurfaceToCanvas(),
-      onLoadError: showSpace,
-      src: RIV_URL,
-      stateMachine: "Dragon Mood",
-    });
-    // Icons and windows cover the canvas, so hand the pointer to Rive's own canvas listeners
-    const forward =
-      (type: string) =>
-      ({ clientX, clientY }: MouseEvent): void => {
-        canvas.dispatchEvent(new MouseEvent(type, { clientX, clientY }));
-      };
-    const onMove = forward("mousemove");
-    const onOut = (event: MouseEvent): void => {
-      if (!event.relatedTarget) forward("mouseout")(event);
-    };
-    const resizeObserver = new ResizeObserver(() =>
-      rive.resizeDrawingSurfaceToCanvas()
-    );
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerdown", onMove, { passive: true });
-    document.addEventListener("mouseout", onOut);
-    resizeObserver.observe(el);
-
-    window.WallpaperDestroy = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onMove);
-      document.removeEventListener("mouseout", onOut);
-      resizeObserver.disconnect();
-      rive.cleanup();
-      canvas.remove();
-      window.WallpaperDestroy = undefined;
-    };
-  } catch {
-    showSpace();
-  }
+  window.WallpaperDestroy = () => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerdown", onMove);
+    document.removeEventListener("mouseout", onOut);
+    stage.remove();
+    window.WallpaperDestroy = undefined;
+  };
 };
 
 export default Dragon;
