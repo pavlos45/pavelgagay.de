@@ -5,11 +5,12 @@
 - `npm run dev`: http://localhost:5174 (`pavel-os` muss auf Port 3000 laufen)
 - `VITE_OS_URL=https://… npm run build`: Produktions-Build mit der Adresse von `pavel-os`
 
-`src/room.js` lädt die vier Modelle aus `public/models` und setzt das Licht (goldene Stunde).
+`src/room.js` lädt die sechs Modelle aus `public/models` und setzt das Licht (goldene Stunde).
 `src/sky.js` zeichnet den Himmel, `src/ground.js` den nassen Asphalt mit echtem Spiegelbild.
 `src/skyTitle.js` blendet nach dem Start kurz „Located in Berlin“ im Himmel ein.
 `src/lights.js` schaltet Ampeln und Warnlampen und setzt Sonnenblitze.
-`src/crowd.js` enthält die Passanten: `PATHS` sind die Wege, `CAST` ist die Besetzung.
+`src/crowd.js` enthält die Passanten: `PATHS` sind die Wege, `CAST` ist die Besetzung mit Gepäck und Hunden, `VARIANTS` die Farbvarianten.
+`src/people.js` bewegt die Figuren mit Skelett: Gang, Kopfdrehung, Umfärben, Gepäck und Tomatenflecken auf der Kleidung.
 Bedienung: Klick auf den Monitor öffnet ihn, Klick daneben oder Esc führt zurück.
 Tomaten: Kiste anklicken, zielen, klicken. Es gibt sieben. Esc oder ein Klick auf die Kiste stellt sie ab.
 `src/tomatoes.js` enthält Tomatenwurf, Flugbahn und Kleckse, `src/ragdoll.js` den Sturz der Getroffenen.
@@ -17,7 +18,7 @@ Tomaten: Kiste anklicken, zielen, klicken. Es gibt sieben. Esc oder ein Klick au
 `src/main.js` enthält die drei Ansichten (Übersicht, Tisch, Bildschirm), Eingaben und iframe.
 
 Die Modelle entstehen aus Skripten in `blender/` (Maße und Stil: `blender/TEAM.md`).
-Nach einer Änderung neu erzeugen, `<teil>` ist `desk`, `computer`, `city` oder `tomatoes`:
+Nach einer Änderung neu erzeugen, `<teil>` ist `desk`, `computer`, `city`, `tomatoes`, `people` oder `bags`:
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/<teil>.py
 

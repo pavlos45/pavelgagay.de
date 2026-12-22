@@ -5,7 +5,8 @@ import { createGround, dryShade } from "./ground.js";
 import { createLights } from "./lights.js";
 import { createSky } from "./sky.js";
 import { createSkyTitle } from "./skyTitle.js";
-import { createTomatoes } from "./tomatoes.js";
+import { createPeople } from "./people.js";
+import { createTomatoes, splatTexture } from "./tomatoes.js";
 
 // Oberkante des Schreibtischs, siehe blender/TEAM.md.
 const DESK_HEIGHT = 0.78;
@@ -69,8 +70,8 @@ export const loadRoom = async (renderer) => {
     });
     return scene;
   };
-  const [desk, computer, city, crate] = await Promise.all(
-    ["desk", "computer", "city", "tomatoes"].map(load),
+  const [desk, computer, city, crate, figures, bags] = await Promise.all(
+    ["desk", "computer", "city", "tomatoes", "people", "bags"].map(load),
   );
   computer.position.y = DESK_HEIGHT;
   crate.position.set(0.61, DESK_HEIGHT, -0.12);
@@ -130,7 +131,8 @@ export const loadRoom = async (renderer) => {
   const title = createSkyTitle();
   room.add(title.mesh);
   const lights = createLights(city);
-  const crowd = createCrowd(SUN, SHADE_STENCIL, lights.canWalk);
+  const people = createPeople(figures, bags, splatTexture());
+  const crowd = createCrowd(SUN, SHADE_STENCIL, lights.canWalk, people);
   flat.push(crowd.shadows);
   const tomatoes = createTomatoes({
     crate,

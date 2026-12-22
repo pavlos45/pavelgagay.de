@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { dryShade } from "./ground.js";
+import { CYCLE } from "./people.js";
 import { Ragdoll } from "./ragdoll.js";
 
 // Koordinaten wie auf der Webseite: x rechts, z zum Betrachter. Der Tisch steht bei 0/0,
@@ -27,14 +28,12 @@ const PATHS = [
   { points: [[-46, -42], [-27, -36], [-13, -30], [-7, -34], [-3.6, -44], [-5, -58], [-10, -75]] },
 ];
 
-const SKIN = [0xc99a78, 0x8d5f42, 0xe0b594, 0x6b4630, 0xb58362];
-const TOMATO = 0xc22a1a;
 const STAINS = 3; // Kleckse je Figur, danach wird der älteste ersetzt
 const RISE_TIME = 0.95; // Sekunden zum Aufstehen
-const HAIR = [0x2c2320, 0x5c4028, 0x9a7440, 0x8c8a86, 0x1c1c20, 0x8a4326];
-const TOPS = [0xb4483a, 0x3f6f8a, 0xd8d2c2, 0xd09a3c, 0x4f7a55, 0x6e4f80, 0x2f3640, 0xc97b84];
-const LEGS = [0x3e5273, 0x2b2f36, 0xb5a585, 0x5d5f52];
-const BAGS = [0xd8b25a, 0xc4553f, 0x2f7d78, 0xe6e0d2];
+const FUR = [0x9a6a3c, 0xd9cdb8, 0x3a332e];
+const DOG_PACE = (4.3 * CYCLE) / (Math.PI * 2); // Schritte des Hundes je Schritt seines Menschen
+const LEASH = 0xb23a30;
+const NECK = new THREE.Vector3(0.62, 0.62, -0.58); // Halsband des Hundes neben seinem Menschen
 
 const random = (() => {
   let seed = 4501;
@@ -45,78 +44,82 @@ const random = (() => {
 })();
 const pick = (list) => list[Math.floor(random() * list.length)];
 
-// Ein Körperteil: Größe, Mitte, Farbe, optional Gelenk (Höhe, Ausschlag) und Schrittphase.
+// Ein Körperteil des Hundes: Größe, Mitte, Farbe, optional Gelenk (Höhe, Ausschlag, Tempo).
 const part = (size, at, color, joint) => ({ size, at, color, joint });
 
-const createFigure = (kind) => {
-  const top = pick(TOPS);
-  const legs = pick(LEGS);
-  const skin = pick(SKIN);
-  const hair = pick(HAIR);
-  const accent = pick(BAGS);
+const createDog = () => {
+  const fur = pick(FUR);
+  const x = 0.62;
   const parts = [
-    part([0.38, 0.56, 0.22], [0, 1.13, 0], top),
-    part([0.34, 0.12, 0.21], [0, 0.84, 0], legs),
-    part([0.1, 0.1, 0.1], [0, 1.44, 0], skin),
-    { ...part([0.2, 0.25, 0.22], [0, 1.59, 0], skin), head: true },
-    { ...part([0.23, 0.1, 0.25], [0, 1.73, 0.01], hair), head: true },
-    { ...part([0.23, 0.18, 0.06], [0, 1.62, 0.11], hair), head: true },
+    part([0.2, 0.22, 0.52], [x, 0.4, -0.35], fur),
+    part([0.17, 0.19, 0.2], [x, 0.6, -0.68], fur),
+    part([0.1, 0.09, 0.12], [x, 0.56, -0.82], 0x2a2422),
+    part([0.05, 0.2, 0.05], [x, 0.58, -0.08], fur),
+    { color: LEASH, leash: true },
   ];
-  for (const side of [-1, 1]) {
-    parts.push(
-      part([0.15, 0.76, 0.17], [side * 0.095, 0.46, 0], legs, { y: 0.84, swing: side * 0.52 }),
-      part([0.14, 0.09, 0.28], [side * 0.095, 0.045, -0.05], 0x26262a, { y: 0.84, swing: side * 0.52 }),
-      part([0.1, 0.54, 0.13], [side * 0.245, 1.11, 0], top, { y: 1.38, swing: -side * 0.42 }),
-      part([0.085, 0.1, 0.1], [side * 0.245, 0.8, 0], skin, { y: 1.38, swing: -side * 0.42 }),
-    );
-  }
-  if (kind === "shopper") {
-    for (const side of [-1, 1]) {
-      parts.push(part([0.13, 0.34, 0.3], [side * 0.29, 0.56, 0], side < 0 ? accent : pick(BAGS), { y: 1.38, swing: -side * 0.16 }));
-    }
-  } else if (kind === "traveller") {
-    parts.push(
-      part([0.36, 0.56, 0.22], [0.3, 0.36, 0.5], accent),
-      part([0.03, 0.46, 0.03], [0.3, 0.82, 0.4], 0x3a3a3e),
-    );
-  } else if (kind === "backpack") {
-    parts.push(part([0.3, 0.42, 0.17], [0, 1.16, 0.19], accent));
-  } else if (kind === "phone") {
-    // Rechter Arm angewinkelt mit Telefon vor dem Gesicht
-    parts.splice(10, 4,
-      part([0.1, 0.28, 0.13], [0.245, 1.25, 0], top),
-      part([0.09, 0.1, 0.3], [0.2, 1.15, -0.18], skin),
-      part([0.08, 0.15, 0.02], [0.17, 1.24, -0.33], 0x17181b));
-  } else if (kind === "dog") {
-    const fur = pick([0x9a6a3c, 0xd9cdb8, 0x3a332e]);
-    const x = 0.62;
-    parts.push(
-      part([0.2, 0.22, 0.52], [x, 0.4, -0.35], fur),
-      part([0.17, 0.19, 0.2], [x, 0.6, -0.68], fur),
-      part([0.1, 0.09, 0.12], [x, 0.56, -0.82], 0x2a2422),
-      part([0.05, 0.2, 0.05], [x, 0.58, -0.08], fur),
-      part([0.012, 0.012, 0.75], [0.44, 0.7, -0.3], 0xb23a30),
-    );
-    for (const [dx, dz, sign] of [[-0.07, -0.54, 1], [0.07, -0.54, -1], [-0.07, -0.16, -1], [0.07, -0.16, 1]]) {
-      parts.push(part([0.06, 0.32, 0.07], [x + dx, 0.16, dz], fur, { y: 0.32, swing: sign * 0.6, rate: 1.7, z: dz }));
-    }
-  } else if (kind === "sunhat") {
-    parts.push({ ...part([0.46, 0.03, 0.46], [0, 1.76, 0], 0xe2d3a4), head: true });
-  }
-  // Reserve für Tomatenkleckse, unsichtbar bis zum ersten Treffer
-  for (let i = 0; i < STAINS; i++) {
-    parts.push({ ...part([0, 0, 0], [0, 1.1, 0], TOMATO), stain: true });
+  for (const [dx, dz, sign] of [[-0.07, -0.54, 1], [0.07, -0.54, -1], [-0.07, -0.16, -1], [0.07, -0.16, 1]]) {
+    parts.push(part([0.06, 0.32, 0.07], [x + dx, 0.16, dz], fur, { y: 0.32, swing: sign * 0.6, rate: 1.7, z: dz }));
   }
   return parts;
 };
 
-// Figur und Nummer des Wegs in PATHS
+// Körpergröße je Person, mal 1,78 m
+const SIZES = {
+  ronny: 1.01, petra: 0.96, guenter: 0.98, erna: 0.94, micha: 1.04, sabine: 0.98,
+  juergen: 1.03, kevin: 1.02, claudia: 0.95, herbert: 0.97, dieter: 1.05, nadja: 0.97,
+};
+
+// Andere Kleidung für den zweiten und dritten Auftritt: je Zone [Farbton in Grad, Sättigung, Helligkeit]
+const VARIANTS = {
+  ronny: [{ top: [150, 0.9, 1], legs: [150, 0.9, 1], hair: [0, 0.7, 0.6] }],
+  petra: [
+    { top: [170, 0.55, 0.75], legs: [0, 0.25, 0.55], hair: [-12, 1.1, 0.65] },
+    { top: [0, 0.1, 1.25], legs: [10, 0.9, 0.7], hair: [0, 0.5, 0.5], skin: [0, 1, 0.9] },
+  ],
+  guenter: [{ top: [170, 0.6, 0.6], legs: [0, 0.6, 1.3], hair: [0, 0.4, 1.5] }],
+  erna: [{ top: [130, 0.8, 1.05], hair: [0, 1.6, 0.8] }],
+  micha: [{ top: [0, 1.2, 1.7], legs: [0, 0.2, 0.6], hair: [0, 1.3, 1.7] }],
+  sabine: [{ top: [-140, 0.75, 0.8], legs: [0, 1, 1.6], hair: [10, 1.2, 1.6] }],
+  juergen: [{ top: [125, 0.8, 0.95], legs: [150, 0.5, 0.75], hair: [0, 0.35, 0.8] }],
+  kevin: [
+    { top: [120, 0.85, 1], legs: [0, 0.3, 0.6], hair: [0, 0.8, 0.5] },
+    { top: [-75, 0.9, 0.95], legs: [0, 0.9, 0.65], hair: [0, 0.9, 1.2], skin: [0, 1, 0.8] },
+  ],
+  claudia: [{ top: [110, 0.8, 1.05], legs: [0, 1, 1.6], gear: [140, 0.8, 1] }],
+  herbert: [{ top: [165, 0.7, 0.95], legs: [0, 2, 1.25], gear: [0, 0.5, 0.75] }],
+  dieter: [{ top: [165, 0.5, 0.6], legs: [0, 0.3, 0.9], hair: [0, 0.4, 1.5] }],
+  nadja: [{ top: [-65, 0.9, 1], legs: [0, 0.2, 0.7], hair: [165, 0.9, 1.1] }],
+};
+
+// Person aus people.glb, Fassung (0 = Original), Weg in PATHS und Gepäck. Dieselbe Person kommt
+// nie auf benachbarten Wegen vor. Rucksäcke nur bei kurzem Haar und ohne großen Kragen.
 const CAST = [
-  ["shopper", 0], ["plain", 2], ["traveller", 5], ["dog", 3], ["phone", 1], ["backpack", 6],
-  ["sunhat", 5], ["shopper", 4], ["plain", 2], ["backpack", 6], ["phone", 5], ["plain", 0],
-  ["traveller", 3], ["sunhat", 6], ["plain", 1], ["shopper", 2], ["backpack", 0], ["shopper", 1],
-  ["phone", 3], ["sunhat", 2], ["dog", 5], ["plain", 6], ["traveller", 1], ["shopper", 5],
-  ["plain", 3], ["backpack", 5],
+  ["petra", 0, 0, { bag: "plastic", hand: "L" }],
+  ["ronny", 0, 2],
+  ["juergen", 1, 5, { bag: "backpack" }],
+  ["guenter", 0, 3, { dog: true, hand: "R" }],
+  ["dieter", 0, 1, { bag: "phone" }],
+  ["nadja", 1, 2, { bag: "plastic", hand: "L" }],
+  ["sabine", 1, 5, { bag: "dederon", hand: "R" }],
+  ["nadja", 0, 4, { bag: "plastic", hand: "R" }],
+  ["herbert", 1, 2, { bag: "backpack" }],
+  ["micha", 1, 6, { bag: "plastic", hand: "R" }],
+  ["kevin", 2, 5, { bag: "phone" }],
+  ["herbert", 0, 0],
+  ["juergen", 0, 3, { bag: "suitcase", hand: "R" }],
+  ["claudia", 1, 6],
+  ["claudia", 0, 1],
+  ["petra", 1, 6, { bag: "dederon", hand: "R" }],
+  ["kevin", 0, 0, { bag: "backpack" }],
+  ["erna", 0, 1, { bag: "dederon", hand: "L" }],
+  ["dieter", 1, 3, { bag: "phone" }],
+  ["micha", 0, 2],
+  ["erna", 1, 5, { dog: true, hand: "R" }],
+  ["ronny", 1, 6],
+  ["sabine", 0, 1, { bag: "suitcase", hand: "L" }],
+  ["petra", 2, 5, { bag: "plastic", hand: "R" }],
+  ["kevin", 1, 3],
+  ["guenter", 1, 5, { bag: "suitcase", hand: "L" }],
 ];
 
 const grain = () => {
@@ -131,7 +134,7 @@ const grain = () => {
   return texture;
 };
 
-export const createCrowd = (sun, shadeStencil, canWalk) => {
+export const createCrowd = (sun, shadeStencil, canWalk, people) => {
   const curves = PATHS.map(({ points, stops = [], rare }) => {
     const curve = new THREE.CatmullRomCurve3(
       points.map(([x, z]) => new THREE.Vector3(x, 0, z)),
@@ -150,63 +153,66 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
     return { curve, length, marks, rare };
   });
 
-  const walkers = CAST.map(([kind, path], i) => {
+  const shade = dryShade(new THREE.MeshBasicMaterial({
+    color: 0x0a1c2c,
+    opacity: 0.55,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    ...shadeStencil,
+  }));
+  const walkers = CAST.map(([name, version, path, load = {}], i) => {
     const route = curves[path];
+    const companions = CAST.filter((c) => c[2] === path);
+    const place = companions.indexOf(CAST[i]); // der Wievielte auf diesem Weg
     // Beide Laufrichtungen, außer auf Wegen mit Ampel.
     const reverse = route.marks.length === 0 && i % 2 === 1;
     return {
-      parts: createFigure(kind),
+      person: people.spawn(name, VARIANTS[name][version - 1] ?? {}, load, shade),
+      dog: load.dog ? createDog() : [],
       route,
       reverse,
-      travelled: route.rare ? -14 : random() * route.length * 0.9,
+      travelled: route.rare ? -14 : ((place + random() * 0.6) / companions.length) * route.length * 0.95,
+      queue: place * 0.55, // Abstand zur Haltelinie, damit sich Wartende nicht überdecken
       speed: 1.05 + random() * 0.55,
       side: (random() - 0.5) * 0.7,
-      size: 0.93 + random() * 0.14,
+      size: SIZES[name],
       stride: random() * 6,
       pace: 1,
-      curious: random() < 0.5,
+      curious: random() < 0.5 && load.bag !== "phone",
       y: null,
       look: 0,
       now: new THREE.Vector3(),
       velocity: new THREE.Vector3(),
-      body: new THREE.Matrix4(),
       shift: new THREE.Vector2(), // Versatz zum Weg nach einem Sturz
       shiftGoal: new THREE.Vector2(),
       hurry: 0,
-      stains: 0,
       visible: false,
       fall: null,
     };
   });
 
-  const count = walkers.reduce((sum, w) => sum + w.parts.length, 0);
+  const count = walkers.reduce((sum, w) => sum + w.dog.length, 0);
   const box = new THREE.BoxGeometry(1, 1, 1);
-  const people = new THREE.InstancedMesh(
+  const blocks = new THREE.InstancedMesh(
     box,
     new THREE.MeshStandardMaterial({ map: grain(), roughness: 0.85 }),
     count,
   );
-  const shadows = new THREE.InstancedMesh(
+  const blockShadows = new THREE.InstancedMesh(
     box,
-    dryShade(new THREE.MeshBasicMaterial({
-      color: 0x0a1c2c,
-      opacity: 0.55,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      ...shadeStencil,
-    })),
+    shade,
     count,
   );
-  for (const mesh of [people, shadows]) {
+  for (const mesh of [blocks, blockShadows]) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
   }
-  shadows.renderOrder = 1;
+  blockShadows.renderOrder = 1;
   const color = new THREE.Color();
   let n = 0;
   for (const w of walkers) {
-    for (const p of w.parts) people.setColorAt(n++, color.set(p.color));
+    for (const p of w.dog) blocks.setColorAt(n++, color.set(p.color));
   }
 
   // Drückt alles entlang der Sonnenrichtung flach auf die Höhe y des Bodens.
@@ -227,21 +233,20 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
   const move = (w, dt) => {
     const { route } = w;
     const waiting = route.marks.some((m) => {
-      const gap = m - w.travelled + w.side * 0.6;
+      const gap = m - w.queue - w.travelled;
       return gap > 0 && gap < 0.5 && !canWalk();
     });
     w.pace = THREE.MathUtils.damp(w.pace, waiting || w.fall ? 0 : 1, w.fall ? 14 : 7, dt);
     w.hurry = Math.max(0, w.hurry - dt);
     const step = w.speed * (w.hurry > 0 ? 1.65 : 1) * w.pace * dt;
     w.travelled += step;
-    w.stride += (step / w.size) * 4.3;
+    w.stride += (step / w.size) * ((Math.PI * 2) / CYCLE);
     // Wer am Wegende getroffen wird, steht erst auf und beginnt dann von vorn.
     if (w.travelled > route.length && !w.fall) {
       w.shift.set(0, 0);
       w.travelled = route.rare ? -(22 + random() * 20) : -random() * 6;
       w.y = null;
-      w.stains = 0;
-      for (const p of w.parts) if (p.stain) p.size = [0, 0, 0];
+      people.clean(w.person);
     }
     // Nach dem Aufstehen allmählich auf den Weg zurückfinden.
     const back = w.fall ? 6 : 0.7;
@@ -270,16 +275,15 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
     return 1;
   };
 
-  const dollPose = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
-  const walkPose = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
-  // Vom Liegen zurück in die Laufpose überblenden.
-  const blend = (matrix, doll, t) => {
-    if (t === 0) return matrix.copy(doll);
-    doll.decompose(...dollPose);
-    matrix.decompose(...walkPose);
-    dollPose[0].lerp(walkPose[0], t);
-    dollPose[1].slerp(walkPose[1], t);
-    return matrix.compose(dollPose[0], dollPose[1], walkPose[2]);
+  const hand = new THREE.Vector3();
+  const neck = new THREE.Vector3();
+  const upwards = new THREE.Vector3(0, 1, 0);
+  // Leine als dünner Quader von der Hand zum Halsband
+  const stretchLeash = (w) => {
+    people.gripOf(w.person, "R", hand);
+    neck.copy(NECK).applyMatrix4(body);
+    local.lookAt(hand, neck, upwards).scale(ahead.set(0.012, 0.012, hand.distanceTo(neck)));
+    local.setPosition(hand.lerp(neck, 0.5));
   };
 
   const update = (dt, camera) => {
@@ -308,14 +312,11 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
 
       const heading = Math.atan2(-ahead.x, -ahead.z);
       const gait = w.pace;
-      const bob = Math.abs(Math.cos(w.stride)) * 0.035 * gait;
       body.makeRotationY(heading).scale(ahead.set(w.size, w.size, w.size));
-      body.setPosition(at.x, w.y + bob * w.size, at.z);
+      body.setPosition(at.x, w.y, at.z);
       w.now.set(at.x, w.y, at.z);
-      w.body.copy(body);
       setFlatten(ground);
       const upright = w.fall ? updateFall(w, dt) : 1;
-      const doll = w.fall ? w.fall.doll.matrices() : null;
 
       // Neugierige drehen im Vorbeigehen den Kopf zum Tisch.
       let look = 0;
@@ -326,34 +327,36 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
       }
       w.look = THREE.MathUtils.damp(w.look, look, 5, dt);
 
-      for (let k = 0; k < w.parts.length; k++) {
-        const p = w.parts[k];
+      const { person } = w;
+      person.mesh.visible = person.shadow.visible = visible;
+      if (visible) {
+        people.walk(person, body, w.stride, gait, w.look);
+        if (w.fall) people.mix(person, w.fall.doll.pose(), upright);
+        people.settle(person, heading, w.stride, gait, ground, w.size, flatten);
+      }
+      for (const p of w.dog) {
         if (!visible) {
-          people.setMatrixAt(i, hidden);
-          shadows.setMatrixAt(i++, hidden);
-          continue;
-        }
-        const [x, y, z] = p.at;
-        if (p.joint) {
-          const { y: jy, swing, rate = 1, z: jz = 0 } = p.joint;
-          turn.makeRotationX(Math.sin(w.stride * rate) * swing * gait);
-          turn.setPosition(x, jy, jz);
-          local.makeScale(...p.size).setPosition(0, y - jy, z - jz);
-          local.premultiply(turn);
-        } else if (p.head) {
-          turn.makeRotationY(w.look);
-          local.makeScale(...p.size).setPosition(x, y, z).premultiply(turn);
+          local.copy(hidden);
+        } else if (p.leash) {
+          stretchLeash(w);
         } else {
-          local.makeScale(...p.size).setPosition(x, y, z);
+          const [x, y, z] = p.at;
+          local.makeScale(...p.size);
+          if (p.joint) {
+            const { y: jy, swing, rate, z: jz } = p.joint;
+            turn.makeRotationX(Math.sin(w.stride * DOG_PACE * rate) * swing * gait).setPosition(x, jy, jz);
+            local.setPosition(0, y - jy, z - jz).premultiply(turn);
+          } else {
+            local.setPosition(x, y, z);
+          }
+          local.premultiply(body);
         }
-        local.premultiply(body);
-        if (doll?.[k]) blend(local, doll[k], upright);
-        people.setMatrixAt(i, local);
-        shadows.setMatrixAt(i++, local.premultiply(flatten));
+        blocks.setMatrixAt(i, local);
+        blockShadows.setMatrixAt(i++, local.premultiply(flatten));
       }
     }
-    people.instanceMatrix.needsUpdate = true;
-    shadows.instanceMatrix.needsUpdate = true;
+    blocks.instanceMatrix.needsUpdate = true;
+    blockShadows.instanceMatrix.needsUpdate = true;
   };
 
   const TALL = 1.78;
@@ -391,44 +394,15 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
       );
     });
 
-  const stain = (w, point) => {
-    const spare = w.parts.filter((p) => p.stain);
-    const p = spare[w.stains++ % STAINS];
-    const hit = low.copy(point).applyMatrix4(turn.copy(w.body).invert());
-    const onHead = hit.y > 1.47;
-    // Auf die nächste Körperseite setzen: vorn, hinten oder seitlich.
-    const [halfX, halfZ] = onHead ? [0.12, 0.145] : [0.195, 0.115];
-    const sideways = Math.abs(hit.x) / halfX > Math.abs(hit.z) / halfZ;
-    const height = onHead
-      ? THREE.MathUtils.clamp(hit.y, 1.54, 1.68)
-      : THREE.MathUtils.clamp(hit.y, 0.95, 1.33);
-    const wide = onHead ? 0.15 : 0.17 + random() * 0.07;
-    const along = (value, half) => THREE.MathUtils.clamp(value, -half, half) * 0.5;
-    p.head = onHead;
-    if (sideways) {
-      p.size = [0.03, wide * 0.9, wide * 0.8];
-      p.at = [Math.sign(hit.x) * halfX, height, along(hit.z, halfZ)];
-    } else {
-      p.size = [wide, wide * 0.9, 0.03];
-      p.at = [along(hit.x, halfX), height, Math.sign(hit.z) * halfZ];
-    }
-  };
-
   const push = new THREE.Vector3();
   const drift = new THREE.Vector3();
   const hit = (w, point, velocity) => {
     if (w.fall?.rising) return; // wer gerade aufsteht, bleibt auf den Beinen
     if (!w.fall) {
-      stain(w, point);
-      const swing = Math.sin(w.stride) * w.pace;
+      const ground = groundAt(w.now.x, w.now.z);
+      people.splat(w.person, point, 0.26, STAINS);
       w.fall = {
-        doll: new Ragdoll(
-          w.parts,
-          w.body,
-          w.size,
-          { legL: -swing * 0.52, legR: swing * 0.52, armL: swing * 0.42, armR: -swing * 0.42 },
-          groundAt(w.now.x, w.now.z),
-        ),
+        doll: new Ragdoll(w.person.matrices, w.size, ground, w.person.bagBone === "chest"),
         time: 0,
         lie: 0,
         rising: false,
@@ -444,7 +418,10 @@ export const createCrowd = (sun, shadeStencil, canWalk) => {
     w.fall.doll.push(point, push, drift);
   };
 
+  const persons = walkers.map((w) => w.person);
+  const shadows = new THREE.Group();
+  shadows.add(blockShadows, ...persons.map((p) => p.shadow));
   const group = new THREE.Group();
-  group.add(people, shadows);
+  group.add(blocks, shadows, ...persons.map((p) => p.mesh));
   return { group, shadows, update, raycast, touch, hit };
 };

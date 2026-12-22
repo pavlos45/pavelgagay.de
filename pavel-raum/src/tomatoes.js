@@ -15,7 +15,7 @@ const CARRY_TILT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 
 const FORWARD = new THREE.Vector3(0, 0, 1);
 
 // Klecks als grobes Pixelbild: Saftfläche, Spritzer am Rand, ein paar Kerne.
-const splatTexture = () => {
+export const splatTexture = () => {
   const n = 48;
   const data = new Uint8Array(n * n * 4);
   const dot = (cx, cy, radius, [r, g, b]) => {

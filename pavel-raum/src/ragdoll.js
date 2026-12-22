@@ -1,19 +1,30 @@
 import * as THREE from "three";
 
-// Kleine Verlet-Ragdoll aus neun Punkten. Maße einer Figur mit Größe 1, links ist -x.
+// Kleine Verlet-Ragdoll aus dreizehn Punkten, mit Rucksack vierzehn. Maße einer Figur mit Größe 1, links ist -x.
 const REST = [
   [0, 1.66, 0], // 0 Kopf
   [-0.21, 1.38, 0], [0.21, 1.38, 0], // 1, 2 Schultern
   [-0.095, 0.84, 0], [0.095, 0.84, 0], // 3, 4 Hüfte
   [-0.245, 0.8, 0], [0.245, 0.8, 0], // 5, 6 Hände
   [-0.095, 0.06, 0], [0.095, 0.06, 0], // 7, 8 Füße
+  [-0.238, 1.115, 0.012], [0.238, 1.115, 0.012], // 9, 10 Ellenbogen
+  [-0.1, 0.47, -0.008], [0.1, 0.47, -0.008], // 11, 12 Knie
 ];
 const LINKS = [
   [1, 2, 1], [3, 4, 1], [1, 3, 1], [2, 4, 1], [1, 4, 1], [2, 3, 1],
   [0, 1, 1], [0, 2, 1], [0, 3, 0.35], [0, 4, 0.35],
-  [1, 5, 1], [2, 6, 1], [3, 7, 1], [4, 8, 1],
+  [1, 9, 1], [9, 5, 1], [2, 10, 1], [10, 6, 1],
+  [3, 11, 1], [11, 7, 1], [4, 12, 1], [12, 8, 1],
+  // Schwacher Zug zum gestreckten Glied, damit nichts in sich zusammenklappt
+  [1, 5, 0.06], [2, 6, 0.06], [3, 7, 0.1], [4, 8, 0.1],
 ];
-const RADIUS = [0.13, 0.11, 0.11, 0.11, 0.11, 0.06, 0.06, 0.06, 0.06];
+const RADIUS = [0.13, 0.11, 0.11, 0.11, 0.11, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.08, 0.08];
+// Knochen einer Figur aus people.glb: welcher Rahmen ihn führt
+const FRAME = { hips: "torso", chest: "torso", handL: "foreL", handR: "foreR", footL: "shinL", footR: "shinR" };
+// Knochen, an dem jeder Punkt beim Aufprall hängt
+const HOLD = ["head", "chest", "chest", "hips", "hips", "foreL", "foreR", "shinL", "shinR", "armL", "armR", "legL", "legR"];
+// Zusätzlicher Punkt für einen Rucksack: Lage, Verbindungen und Radius
+const PACK = { rest: [0, 1.2, 0.25], links: [[13, 1, 1], [13, 2, 1], [13, 3, 1], [13, 4, 1]], radius: 0.09, hold: "chest" };
 const STEP = 1 / 90;
 const DESK = { x: 1.0, z: 0.6, y: 0.8 };
 
@@ -35,52 +46,39 @@ const boneFrames = (p) => {
   return {
     torso: frame(hips, shoulders.clone().sub(hips), across()),
     head: frame(shoulders, p[0].clone().sub(shoulders), across()),
-    armL: limb(1, 5, across()),
-    armR: limb(2, 6, across()),
-    legL: limb(3, 7, p[4].clone().sub(p[3])),
-    legR: limb(4, 8, p[4].clone().sub(p[3])),
+    armL: limb(1, 9, across()),
+    armR: limb(2, 10, across()),
+    foreL: limb(9, 5, across()),
+    foreR: limb(10, 6, across()),
+    legL: limb(3, 11, p[4].clone().sub(p[3])),
+    legR: limb(4, 12, p[4].clone().sub(p[3])),
+    shinL: limb(11, 7, p[4].clone().sub(p[3])),
+    shinR: limb(12, 8, p[4].clone().sub(p[3])),
   };
 };
 
-// Zu welchem Knochen ein Körperteil gehört. null: Hund und Koffer bleiben stehen.
-export const boneOf = ({ at, joint, head }) => {
-  if (head) return "head";
-  const side = at[0] < 0 ? "L" : "R";
-  if (joint?.y === 0.84) return `leg${side}`;
-  if (joint?.y === 1.38) return `arm${side}`;
-  if (joint || Math.abs(at[0]) >= 0.3 || at[2] > 0.35) return null;
-  return "torso";
-};
+const scaledRest = (size, points = REST) => points.map((p) => new THREE.Vector3(...p).multiplyScalar(size));
 
 export class Ragdoll {
-  // body: Weltmatrix der Figur, swings: aktuelle Ausschläge von Armen und Beinen
-  constructor(parts, body, size, swings, ground) {
+  // matrices bewegt jeden Knochen aus der Ruhelage in die Welt.
+  constructor(matrices, size, ground, packed) {
     this.ground = ground;
     this.rest = 0;
-    const scaled = REST.map((p) => new THREE.Vector3(...p).multiplyScalar(size));
-    const inverse = Object.fromEntries(
-      Object.entries(boneFrames(scaled)).map(([k, m]) => [k, m.invert()]),
+    const points = packed ? [...REST, PACK.rest] : REST;
+    const links = packed ? [...LINKS, ...PACK.links] : LINKS;
+    const holds = packed ? [...HOLD, PACK.hold] : HOLD;
+    this.radius = packed ? [...RADIUS, PACK.radius] : RADIUS;
+    const scaled = scaledRest(size, points);
+    this.links = links.map(([a, b, stiff]) => [a, b, scaled[a].distanceTo(scaled[b]), stiff]);
+    const rest = boneFrames(scaled);
+    const grow = new THREE.Matrix4().makeScale(size, size, size);
+    this.bones = Object.fromEntries(
+      Object.keys(matrices).map((name) => {
+        const bone = FRAME[name] ?? name;
+        return [name, { frame: bone, matrix: rest[bone].clone().invert().multiply(grow) }];
+      }),
     );
-    this.offsets = parts.map((p) => {
-      const bone = boneOf(p);
-      return bone && {
-        bone,
-        matrix: new THREE.Matrix4()
-          .makeScale(...p.size.map((s) => s * size))
-          .setPosition(...p.at.map((v) => v * size))
-          .premultiply(inverse[bone]),
-      };
-    });
-    this.links = LINKS.map(([a, b, stiff]) => [a, b, scaled[a].distanceTo(scaled[b]), stiff]);
-
-    const pose = REST.map((p) => new THREE.Vector3(...p));
-    const xAxis = new THREE.Vector3(1, 0, 0);
-    for (const [end, top, angle] of [
-      [5, 1, swings.armL], [6, 2, swings.armR], [7, 3, swings.legL], [8, 4, swings.legR],
-    ]) {
-      pose[end].sub(pose[top]).applyAxisAngle(xAxis, angle).add(pose[top]);
-    }
-    this.p = pose.map((v) => v.applyMatrix4(body));
+    this.p = points.map((p, i) => new THREE.Vector3(...p).applyMatrix4(matrices[holds[i]]));
     this.old = this.p.map((v) => v.clone());
   }
 
@@ -118,7 +116,7 @@ export class Ragdoll {
         p[a].add(v);
         p[b].sub(v);
       }
-      for (let i = 0; i < p.length; i++) this.#collide(p[i], old[i], RADIUS[i]);
+      for (let i = 0; i < p.length; i++) this.#collide(p[i], old[i], this.radius[i]);
     }
   }
 
@@ -143,11 +141,14 @@ export class Ragdoll {
     return target.copy(this.p[3]).add(this.p[4]).multiplyScalar(0.5);
   }
 
-  // Weltmatrizen aller Körperteile (null, wo die Laufpose weiter gilt)
-  matrices() {
-    const bones = boneFrames(this.p);
-    return this.offsets.map(
-      (o) => o && new THREE.Matrix4().multiplyMatrices(bones[o.bone], o.matrix),
+  // Matrizen aller Knochen
+  pose() {
+    const frames = boneFrames(this.p);
+    return Object.fromEntries(
+      Object.entries(this.bones).map(([name, { frame, matrix }]) => [
+        name,
+        new THREE.Matrix4().multiplyMatrices(frames[frame], matrix),
+      ]),
     );
   }
 }
