@@ -14,7 +14,7 @@ export const IFRAME_CONFIG = {
     "allow-downloads allow-forms allow-modals allow-pointer-lock allow-popups allow-presentation allow-same-origin allow-scripts",
 };
 
-export const DEFAULT_LOCALE = "en";
+export const DEFAULT_LOCALE = "de";
 
 export const DEFAULT_ASCENDING = true;
 
@@ -219,6 +219,8 @@ export const SYSTEM_PATHS = new Set(["/.deletedFiles.log"]);
 
 export const DESKTOP_PATH = `${HOME}/Desktop`;
 
+export const DOCUMENTS_PATH = `${HOME}/Documents`;
+
 export const START_MENU_PATH = `${HOME}/Start Menu`;
 
 export const AI_PROMPT_EVENT = "aiprompt";
@@ -227,7 +229,10 @@ export const AI_TITLE = "Talos";
 
 export const AI_WINDOW_ID = "ai-chat-window";
 
-export const SYSTEM_SHORTCUT_DIRECTORIES = new Set([DESKTOP_PATH]);
+export const SYSTEM_SHORTCUT_DIRECTORIES = new Set([
+  DESKTOP_PATH,
+  START_MENU_PATH,
+]);
 
 export const TRANSITIONS_IN_MILLISECONDS = {
   DOUBLE_CLICK: 500,

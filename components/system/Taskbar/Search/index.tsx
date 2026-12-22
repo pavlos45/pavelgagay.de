@@ -608,12 +608,12 @@ const Search: FC<SearchProps> = ({ toggleSearch }) => {
                 (bestMatchElement as HTMLElement)?.click();
               }
             }}
-            placeholder="Type here to search"
+            placeholder={SEARCH_BUTTON_TITLE}
             style={{
               caretColor: showCaret ? undefined : "transparent",
             }}
             {...SEARCH_INPUT_PROPS}
-            aria-label="Type here to search"
+            aria-label={SEARCH_BUTTON_TITLE}
           />
         </motion.div>
       </div>

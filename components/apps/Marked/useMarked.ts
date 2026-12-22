@@ -64,7 +64,7 @@ const useMarked = ({
       container.scrollTop = 0;
     }
 
-    prependFileToTitle(basename(url));
+    prependFileToTitle(basename(url, ".md"));
   };
 
   useEffect(() => {

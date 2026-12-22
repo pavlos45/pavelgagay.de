@@ -1,5 +1,5 @@
 const colors = {
-  background: "#000",
+  background: "#FFF",
   fileEntry: {
     background: "hsla(207, 30%, 72%, 25%)",
     backgroundFocused: "hsla(207, 60%, 72%, 35%)",
@@ -7,16 +7,13 @@ const colors = {
     border: "hsla(207, 30%, 72%, 30%)",
     borderFocused: "hsla(207, 60%, 72%, 35%)",
     borderFocusedHover: "hsla(207, 90%, 72%, 40%)",
+    // Dark on a white glow, readable on the white dragon and any wallpaper
+    desktopText: "#111",
     text: "#FFF",
     textShadow: `
-      0 0 1px rgba(0, 0, 0, 75%),
-      0 0 2px rgba(0, 0, 0, 50%),
-
-      0 1px 1px rgba(0, 0, 0, 75%),
-      0 1px 2px rgba(0, 0, 0, 50%),
-
-      0 2px 1px rgba(0, 0, 0, 75%),
-      0 2px 2px rgba(0, 0, 0, 50%)`,
+      0 0 2px #FFF,
+      0 0 3px #FFF,
+      0 0 4px #FFF`,
   },
   highlight: "hsla(352, 100%, 72%, 90%)",
   progress: "hsla(113, 78%, 56%, 90%)",

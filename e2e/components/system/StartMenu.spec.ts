@@ -35,8 +35,8 @@ test.afterEach(closePage);
 
 test.describe("has sidebar", () => {
   test("has buttons", async ({ page }) => {
-    await startMenuSidebarEntryIsVisible(/^All apps$/, { page });
-    await startMenuSidebarEntryIsVisible(/^Power$/, { page });
+    await startMenuSidebarEntryIsVisible(/^Alle Apps$/, { page });
+    await startMenuSidebarEntryIsVisible(/^Zurücksetzen$/, { page });
   });
 
   test("can expand", async ({ page }) => {

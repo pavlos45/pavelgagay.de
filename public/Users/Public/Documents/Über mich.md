@@ -1,5 +1,7 @@
 # Pavel Gagay
 
+<img src="/Users/Public/Pictures/pavel.webp" alt="Pavel Gagay lächelt mit verschränkten Armen in die Kamera" style="float: right; margin: 0 0 12px 20px; width: min(42%, 220px)">
+
 **Zwischen Technik und Wirtschaft – und mit dem Lötkolben in der Hand.**
 
 Ich studiere Wirtschaftsingenieurwesen an der TU Berlin mit Vertiefung in Informations- und Kommunikationssystemen.

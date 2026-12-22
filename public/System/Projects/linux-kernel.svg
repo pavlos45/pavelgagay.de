@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#e9edf2"/>
+  <rect x="80" y="70" width="640" height="460" rx="10" fill="#1d2127" stroke="#b9c2cd" stroke-width="10"/>
+  <path d="M85 130V80a5 5 0 0 1 5-5h620a5 5 0 0 1 5 5v50z" fill="#39414c"/>
+  <g><circle cx="118" cy="103" r="11" fill="#d62842"/><circle cx="154" cy="103" r="11" fill="#ffd86b"/><circle cx="190" cy="103" r="11" fill="#b8e3a8"/></g>
+  <g font-family="Menlo, Consolas, monospace" font-size="38" font-weight="700">
+    <text x="130" y="205" fill="#9aa5b3">Kernel wählen:</text>
+    <rect x="115" y="240" width="570" height="64" fill="#d62842"/>
+    <text x="130" y="285" fill="#fff">&gt; stable</text>
+    <text x="130" y="360" fill="#9fd3f5">  zen</text>
+    <text x="130" y="430" fill="#b8e3a8">  realtime</text>
+  </g>
+  <rect x="130" y="462" width="22" height="38" fill="#e9edf2"/>
+</svg>

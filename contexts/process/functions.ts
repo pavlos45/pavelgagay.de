@@ -51,6 +51,15 @@ const createPid = (
   return uniquePid();
 };
 
+const isPhone = (): boolean => window.matchMedia("(max-width: 600px)").matches;
+
+const canMaximize = (processId: string): boolean => {
+  const { allowResizing, dialogProcess, hasWindow } =
+    processDirectory[processId];
+
+  return allowResizing !== false && !dialogProcess && hasWindow !== false;
+};
+
 export const openProcess =
   (processId: string, processArguments: ProcessArguments, icon?: string) =>
   (currentProcesses: Processes): Processes => {
@@ -90,6 +99,7 @@ export const openProcess =
             ...processDirectory[processId],
             ...(typeof icon === "string" && { icon }),
             ...processArguments,
+            maximized: isPhone() && canMaximize(processId),
           },
         }
       : currentProcesses;

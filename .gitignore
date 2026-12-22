@@ -24,15 +24,14 @@ public/Users/Public/**
 
 !public/Users/**/desktop.ini
 !public/Users/Public/Desktop
-!public/Users/Public/Desktop/My PC.url
-!public/Users/Public/Desktop/Public.url
-!public/Users/Public/Desktop/*.md
+!public/Users/Public/Desktop/*.url
 !public/Users/Public/Documents/Lebenslauf.pdf
-!public/Users/Public/Desktop/Projekte
-!public/Users/Public/Desktop/Projekte/*.md
-!public/Users/Public/Desktop/Rechtliches
-!public/Users/Public/Desktop/Rechtliches/*.md
 !public/Users/Public/Documents
+!public/Users/Public/Documents/*.md
+!public/Users/Public/Documents/Projekte
+!public/Users/Public/Documents/Projekte/*.md
+!public/Users/Public/Documents/Rechtliches
+!public/Users/Public/Documents/Rechtliches/*.md
 !public/Users/Public/Music
 !public/Users/Public/Pictures
 !public/Users/Public/Pictures/prompts.json

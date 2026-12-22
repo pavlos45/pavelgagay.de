@@ -139,9 +139,9 @@ export const TASKBAR_ENTRY_RUNNING_LABEL = new RegExp(
   `${TASKBAR_ENTRY_LABEL_SUFFIX}$`
 );
 export const SEARCH_MENU_SELECTOR = `${DESKTOP_SELECTOR}>section#searchMenu`;
-export const SEARCH_MENU_INPUT_SELECTOR = `${SEARCH_MENU_SELECTOR} input[placeholder='Type here to search']`;
+export const SEARCH_MENU_INPUT_SELECTOR = `${SEARCH_MENU_SELECTOR} input[placeholder='Suche']`;
 export const SEARCH_MENU_RESULTS_SELECTOR = `${SEARCH_MENU_SELECTOR}>div>.content>div>.list>figure:first-child>ol`;
-export const SEARCH_BUTTON_SELECTOR = `${TASKBAR_SELECTOR}>[title='Type here to search']`;
+export const SEARCH_BUTTON_SELECTOR = `${TASKBAR_SELECTOR}>[title='Suche']`;
 export const START_BUTTON_SELECTOR = `${TASKBAR_SELECTOR}>[title=Start]`;
 export const START_MENU_SELECTOR = `${DESKTOP_SELECTOR}>section#startMenu`;
 export const START_MENU_SIDEBAR_SELECTOR = `${START_MENU_SELECTOR}>nav`;
@@ -297,7 +297,7 @@ export const TEST_APP_URL: Record<string, string> = {
 };
 
 export const TEST_IMAGE_NAME = "image.png";
-export const TEST_DESKTOP_FILE = /^Public$/;
+export const TEST_DESKTOP_FILE = /^Kontakt$/;
 export const TEST_ROOT_ARCHIVE = /^archive.zip$/;
 export const TEST_ROOT_FILE = /^CREDITS.md$/;
 export const TEST_ROOT_FILE_COPY = /^CREDITS \(1\).md$/;
@@ -318,7 +318,7 @@ export const NEW_FILE_LABEL_TEXT = "New Text Document.txt";
 export const RICH_TEXT_FILE_LABEL = /^Note.whtml$/;
 export const RICH_TEXT_FILE_LABEL_TEXT = "Note.whtml";
 
-export const CLOCK_REGEX = /^(1[0-2]|0?[1-9])(?::[0-5]\d){2}\s?(AM|PM)$/;
+export const CLOCK_REGEX = /^([01]\d|2[0-3])(?::[0-5]\d){2}$/;
 
 export const BASE_APP_TITLE = "daedalOS";
 export const BASE_APP_FAVICON = /^\/favicon.ico$/;

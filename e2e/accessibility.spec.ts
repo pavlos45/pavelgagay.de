@@ -120,7 +120,7 @@ test.describe("desktop shell", () => {
     const searchMenu = page.locator(SEARCH_MENU_SELECTOR);
 
     await expect(searchMenu).toHaveAttribute("role", "dialog");
-    await expect(searchMenu.getByLabel(/^Type here to search$/)).toBeVisible();
+    await expect(searchMenu.getByLabel(/^Suche$/)).toBeVisible();
     await expect(searchMenu.locator("[role=tablist]")).toBeVisible();
     await expect(
       searchMenu.locator("[role=tab]", { hasText: "All" })

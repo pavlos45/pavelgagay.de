@@ -122,6 +122,10 @@ const StyledMarked = styled.div`
         border: 1px solid #ddd;
         padding: 5px;
       }
+
+      td:last-child {
+        overflow-wrap: anywhere;
+      }
     }
 
     pre {

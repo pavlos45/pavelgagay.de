@@ -221,6 +221,17 @@ const directory: Processes = {
     icon: "/System/Icons/photos.webp",
     title: "Photos",
   },
+  Projects: {
+    backgroundColor: "#F9F9F9",
+    Component: dynamic(() => import("components/apps/Projects")),
+    defaultSize: {
+      height: 560,
+      width: 680,
+    },
+    icon: "/System/Icons/projects.webp",
+    isLightBg: true,
+    title: "Projekte",
+  },
   Properties: {
     allowResizing: false,
     backgroundColor: "rgb(240, 240, 240)",

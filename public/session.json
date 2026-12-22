@@ -1,1 +1,13 @@
-{}
+{
+  "sortOrders": {
+    "/Users/Public/Desktop": [
+      [
+        "Projekte.url",
+        "Über mich.url",
+        "Skills.url",
+        "Kontakt.url",
+        "Rechtliches.url"
+      ]
+    ]
+  }
+}

@@ -24,26 +24,28 @@ const FIRE = [
                            ~=={{(( ( ) )  )
                              , ( )  . '`,
 ];
-const GREETING = String.raw`.----------------------------.
-| Hi, ich bin Pavels Drache. |
-| Womit fangen wir an?       |
-'---. .----------------------'
-    |/`;
 
 export const HTML = `
 <div class="bob">
-<pre class="bubble">${GREETING}</pre>
 <div class="shake">
 <div class="fire">${FIRE.map((frame) => `<pre>${frame}</pre>`).join("")}</div>
 <pre>${DRAGON}</pre>
 </div>
 </div>`;
 
-// --u is one unit of the 1920x1080 stage the dragon was drawn on
+export const DRAGON_PORTRAIT = "@media (max-aspect-ratio: 3 / 4)";
+
+// --u is one unit of the 1920x1080 stage the dragon was drawn on. On a phone
+// it fills the width and sits below the desktop icons.
+export const DRAGON_BOX = `
+--u: min(100vw / 1920, 100vh / 1080); height: calc(520 * var(--u)); left: calc(50% - 540 * var(--u)); position: absolute; top: calc(50% - 160 * var(--u)); width: calc(1080 * var(--u));
+${DRAGON_PORTRAIT} { --u: calc(100vw / 1000); bottom: 80px; left: calc(-138 * var(--u)); top: auto; }
+`;
+
 export const CSS = `
 @font-face { font-family: "Dragon Mono"; font-weight: 700; src: url("/System/Dragon/dragon.ttf") format("truetype"); }
 .dragon-stage { background: #fff; height: 100%; left: 0; pointer-events: none; position: absolute; top: 0; user-select: none; width: 100%; z-index: -1; }
-.dragon { --u: min(100vw / 1920, 100vh / 1080); height: calc(520 * var(--u)); left: 50%; position: absolute; top: 50%; transform: translate(-50%, -50%); width: calc(1080 * var(--u)); }
+.dragon { ${DRAGON_BOX} animation: dragon-build .9s steps(11) backwards; }
 .dragon .bob, .dragon .shake { height: 100%; left: 0; position: absolute; top: 0; width: 100%; }
 .dragon pre { color: #d6111b; font: 700 calc(40 * var(--u)) / 1.15 "Dragon Mono", monospace; font-variant-ligatures: none; left: calc(228 * var(--u)); margin: 0; position: absolute; top: 0; transition: color .3s linear; }
 .dragon .fire { opacity: 0; transition: opacity .3s linear; }
@@ -52,8 +54,6 @@ export const CSS = `
 .dragon .eye i { font-style: normal; grid-area: 1 / 1; }
 .dragon .eye i:nth-child(n+2) { opacity: 0; }
 
-/* .3s fade in, 5s hold, .3s fade out */
-.dragon .bubble { animation: dragon-greet 5.6s linear; left: calc(636 * var(--u)); opacity: 0; top: calc(-230 * var(--u)); }
 .dragon .bob { animation: dragon-bob 4s ease-in-out infinite; }
 .dragon .eye i:nth-child(1) { animation: dragon-open 4s step-end infinite; }
 .dragon .eye i:nth-child(2) { animation: dragon-shut 4s step-end infinite; }
@@ -68,7 +68,8 @@ export const CSS = `
 .dragon.awake .eye i { animation: none; opacity: 0; }
 .dragon.awake .eye i:nth-child(3) { opacity: 1; }
 
-@keyframes dragon-greet { 5.357%, 94.643% { opacity: 1; } }
+/* Line by line, with room for the last line, which hangs out of the box */
+@keyframes dragon-build { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 -10%); } }
 @keyframes dragon-bob { 50% { transform: translateY(calc(-10 * var(--u))); } }
 @keyframes dragon-open { 0%, 85%, 90.833% { opacity: 1; } 81.667%, 88.333% { opacity: 0; } }
 @keyframes dragon-shut { 0%, 85%, 90.833% { opacity: 0; } 81.667%, 88.333% { opacity: 1; } }
@@ -82,8 +83,7 @@ export const CSS = `
   83.333% { transform: translateX(calc(1 * var(--u))); }
 }
 
-/* The greeting only fades, so it stays */
 @media (prefers-reduced-motion: reduce) {
-  .dragon :not(.bubble) { animation: none !important; }
+  .dragon, .dragon * { animation: none !important; }
   .dragon .fire pre:first-child { opacity: 1; }
 }`;

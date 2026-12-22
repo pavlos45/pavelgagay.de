@@ -1,9 +1,9 @@
+import { DEFAULT_LOCALE } from "utils/constants";
+
 export type LocaleTimeDate = {
   date: string;
   time: string;
 };
-
-const DEFAULT_LOCALE = "en";
 
 const dateFormatter = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
   day: "numeric",
@@ -12,8 +12,8 @@ const dateFormatter = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
 });
 
 const timeFormatter = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
-  hour: "numeric",
-  hour12: true,
+  hour: "2-digit",
+  hour12: false,
   minute: "2-digit",
   second: "2-digit",
 });

@@ -271,7 +271,7 @@ const FileManager: FC<FileManagerProps> = ({
             ? "Desktop"
             : isStartMenu
               ? url === START_MENU_PATH
-                ? "All apps"
+                ? "Alle Apps"
                 : `${basename(url)} folder`
               : basename(url) || ROOT_NAME
         }

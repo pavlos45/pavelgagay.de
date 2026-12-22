@@ -60,8 +60,8 @@ const Sidebar: FC<SidebarProps> = ({ height }) => {
     {
       active: true,
       icon: <AllApps />,
-      name: "All apps",
-      ...(collapsed && { tooltip: "All apps" }),
+      name: "Alle Apps",
+      ...(collapsed && { tooltip: "Alle Apps" }),
     },
   ];
   const { sizes } = useTheme();
@@ -79,8 +79,8 @@ const Sidebar: FC<SidebarProps> = ({ height }) => {
               "/System/Icons/documents.webp"
             ),
           icon: <Documents />,
-          name: "Documents",
-          ...(collapsed && { tooltip: "Documents" }),
+          name: "Dokumente",
+          ...(collapsed && { tooltip: "Dokumente" }),
         }
       : undefined,
     buttonAreaCount > 4
@@ -92,8 +92,8 @@ const Sidebar: FC<SidebarProps> = ({ height }) => {
               "/System/Icons/pictures.webp"
             ),
           icon: <Pictures />,
-          name: "Pictures",
-          ...(collapsed && { tooltip: "Pictures" }),
+          name: "Bilder",
+          ...(collapsed && { tooltip: "Bilder" }),
         }
       : undefined,
     buttonAreaCount > 5
@@ -116,8 +116,8 @@ const Sidebar: FC<SidebarProps> = ({ height }) => {
         resetStorageAndReload(rootFs);
       },
       icon: <Power />,
-      name: "Power",
-      tooltip: "Clears session data and reloads the page.",
+      name: "Zurücksetzen",
+      tooltip: "Setzt den Desktop zurück und lädt die Seite neu.",
     },
   ].filter(Boolean) as SidebarButtons;
 

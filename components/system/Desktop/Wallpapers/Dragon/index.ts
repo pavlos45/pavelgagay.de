@@ -1,6 +1,7 @@
 import { CSS, HTML } from "components/system/Desktop/Wallpapers/Dragon/art";
 
-// Red ASCII dragon. Greets on load, breathes fire while the pointer is over it
+// Red ASCII dragon, breathes fire while the pointer is over it. DragonMenu
+// renders what it says.
 const Dragon = (el: HTMLElement | null): void => {
   if (!el) return;
 
@@ -15,10 +16,7 @@ const Dragon = (el: HTMLElement | null): void => {
   style.textContent = CSS;
   dragon.className = "dragon";
   dragon.setAttribute("role", "img");
-  dragon.setAttribute(
-    "aria-label",
-    "Roter ASCII-Drache. Er sagt: Hi, ich bin Pavels Drache. Womit fangen wir an?"
-  );
+  dragon.setAttribute("aria-label", "Roter ASCII-Drache");
   dragon.innerHTML = HTML;
   stage.append(style, dragon);
   el.append(stage);

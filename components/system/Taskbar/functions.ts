@@ -2,7 +2,7 @@ import { PREVENT_SCROLL } from "utils/constants";
 import { isKeyboardInMenu } from "utils/keyboard";
 
 export const START_BUTTON_TITLE = "Start";
-export const SEARCH_BUTTON_TITLE = "Type here to search";
+export const SEARCH_BUTTON_TITLE = "Suche";
 
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 export const importAIButton = () =>

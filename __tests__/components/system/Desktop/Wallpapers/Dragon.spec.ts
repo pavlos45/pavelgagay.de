@@ -4,16 +4,13 @@ const move = (clientX: number, clientY: number): boolean =>
   window.dispatchEvent(new MouseEvent("pointermove", { clientX, clientY }));
 
 describe("dragon wallpaper", () => {
-  it("greets, wakes under the pointer and cleans up", () => {
+  it("wakes under the pointer and cleans up", () => {
     const desktop = document.createElement("main");
 
     Dragon(desktop);
     Dragon(desktop);
 
     expect(desktop.children).toHaveLength(1);
-    expect(desktop.querySelector(".bubble")?.textContent).toContain(
-      "Hi, ich bin Pavels Drache."
-    );
 
     const dragon = desktop.querySelector(".dragon") as HTMLElement;
 
