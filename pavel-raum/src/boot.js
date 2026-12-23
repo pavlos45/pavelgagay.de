@@ -15,16 +15,18 @@ const boot = async () => {
     const { start } = await import("./main.js");
     await start(OS_URL, intro);
   } catch (error) {
-    console.error(error);
-    intro.remove();
-    document.querySelector("#status").textContent =
-      "3D-Raum konnte nicht geladen werden";
-    document.body.classList.add("failed");
+    // Ohne 3D-Raum bleibt immer noch die eigentliche Website.
+    console.error("3D-Raum konnte nicht geladen werden:", error);
+    location.replace(OS_URL);
   }
 };
 
-// Auf Handys direkt zur OS-Seite, ohne 3D.
-if (matchMedia("(pointer: coarse) and (max-width: 820px)").matches) {
+const isPhone = matchMedia("(pointer: coarse) and (max-width: 820px)").matches;
+// three.js braucht WebGL 2. Es fehlt in alten Browsern und ohne Grafikbeschleunigung.
+const hasWebGL = () => !!document.createElement("canvas").getContext("webgl2");
+
+// Auf Handys und ohne WebGL direkt zur OS-Seite, ohne 3D.
+if (isPhone || !hasWebGL()) {
   location.replace(OS_URL);
 } else {
   boot();

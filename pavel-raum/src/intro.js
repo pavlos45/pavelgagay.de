@@ -17,7 +17,8 @@ const JUMPS = [
   { at: 4.2, time: 0.5, to: "germany" },
   { at: 5.4, time: 0.7, to: "berlin" },
 ];
-const LANDED = JUMPS.at(-1).at + JUMPS.at(-1).time;
+const LAST_JUMP = JUMPS[JUMPS.length - 1];
+const LANDED = LAST_JUMP.at + LAST_JUMP.time;
 const END = LANDED + 0.8;
 const LANDING = 0.86; // knapp innerhalb des Bildes, damit der weiche Rand draußen bleibt
 const DRIFT = 0.035; // so weit zoomt das Bild pro Sekunde zwischen den Sprüngen weiter
@@ -88,7 +89,7 @@ const keyframes = () => {
     });
     frames[OUTLINE].push({
       offset,
-      transform: frames.berlin.at(-1).transform,
+      transform: frames.berlin[i].transform,
       opacity: smooth(LANDED - 0.2, LANDED + 0.25, offset * END),
     });
     frames.stars.push({

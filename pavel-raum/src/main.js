@@ -1,10 +1,7 @@
 import * as THREE from "three";
-import {
-  CSS3DObject,
-  CSS3DRenderer,
-} from "three/addons/renderers/CSS3DRenderer.js";
 import { createCameraRig } from "./cameraRig.js";
 import { createDive } from "./dive.js";
+import { createFlatScreen } from "./flatScreen.js";
 import { loadRoom } from "./room.js";
 
 const SCREEN_PIXELS = 1706; // bei 16:9 sind das 960 Zeilen
@@ -28,10 +25,8 @@ const loadFrame = (parent, url) => {
 export const start = async (osUrl, intro) => {
   const app = document.querySelector("#app");
 
-  const cssScene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
 
-  const cssRenderer = new CSS3DRenderer();
   const renderer = new THREE.WebGLRenderer({
     alpha: true,
     antialias: true,
@@ -41,7 +36,6 @@ export const start = async (osUrl, intro) => {
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  app.append(cssRenderer.domElement, renderer.domElement);
   const canvas = renderer.domElement;
 
   const { room, pick, tomatoes, screenArea, update, reflect, showTitle } = await loadRoom(renderer);
@@ -51,13 +45,9 @@ export const start = async (osUrl, intro) => {
 
   const screenElement = document.createElement("div");
   screenElement.className = "screen";
-  screenElement.style.width = `${SCREEN_PIXELS}px`;
-  screenElement.style.height = `${(SCREEN_PIXELS * screenArea.height) / screenArea.width}px`;
   screenElement.inert = true;
-  const cssScreen = new CSS3DObject(screenElement);
-  cssScreen.position.copy(screenArea.position);
-  cssScreen.scale.setScalar(screenArea.width / SCREEN_PIXELS);
-  cssScene.add(cssScreen);
+  const flatScreen = createFlatScreen(screenElement, screenArea, SCREEN_PIXELS);
+  app.append(flatScreen.layer, canvas);
 
   // Abstand, bei dem eine Fläche w x h vollständig ins Bild passt.
   const fit = (w, h) =>
@@ -213,7 +203,7 @@ export const start = async (osUrl, intro) => {
   const render = () => {
     reflect(camera);
     renderer.render(room, camera);
-    cssRenderer.render(cssScene, camera);
+    flatScreen.render(camera);
   };
 
   const resize = () => {
@@ -223,7 +213,6 @@ export const start = async (osUrl, intro) => {
     const sharpest = Math.sqrt(MAX_PIXELS / (innerWidth * innerHeight));
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2, sharpest));
     renderer.setSize(innerWidth, innerHeight);
-    cssRenderer.setSize(innerWidth, innerHeight);
     rig.setView(view);
     rig.snap();
     dive?.update(0, camera);

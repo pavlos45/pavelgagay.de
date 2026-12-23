@@ -58,16 +58,10 @@ body {
   border: 0;
 }
 
-/* Während des Intros nur für Screenreader, bei einem Fehler sichtbar. */
+/* Nur für Screenreader. */
 #status {
   position: fixed;
-  left: 16px;
-  bottom: 10px;
   margin: 0;
-  color: #f2f2f2;
-}
-
-body:not(.failed) #status {
   clip-path: inset(50%);
 }
 
