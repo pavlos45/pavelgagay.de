@@ -5,7 +5,8 @@
 - `npm run dev`: http://localhost:5174 (`pavel-os` muss auf Port 3000 laufen)
 - `VITE_OS_URL=https://… npm run build`: Produktions-Build mit der Adresse von `pavel-os`
 
-`src/boot.js` startet den Ladebildschirm und lädt erst danach three.js und die Szene. Handys und Browser ohne WebGL 2 leitet es zu `pavel-os` weiter, ebenso bei einem Ladefehler.
+`src/boot.js` startet den Ladebildschirm und lädt erst danach three.js und die Szene. Browser ohne WebGL 2 leitet es zu `pavel-os` weiter, ebenso bei einem Ladefehler.
+`src/phone.js` ist der Ablauf auf Handys: Intro, Bild der Szene, Fahrt in den Monitor, `pavel-os`. Er läuft nur beim ersten Besuch (`introSeen` im localStorage) und nicht bei „Bewegung reduzieren“.
 `src/intro.js` zeigt den Zoom vom All bis über Berlin. Zeiten stehen in `RISE`, `JUMPS` und `END`. Es animiert nur fertige Bilder mit `transform` und `opacity`, damit der Aufbau der Szene es nicht anhält.
 `src/dive.js` lässt die Kamera danach aus 95 m Höhe an ihren Platz stürzen.
 `src/room.js` lädt die sechs Modelle aus `public/models` und setzt das Licht (goldene Stunde).
@@ -37,3 +38,9 @@ Die Bilder des Ladebildschirms in `public/intro` entstehen aus Satellitendaten (
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/intro.py
 
 `-- europe berlin` am Ende erzeugt nur diese Stufen. Die EOX-Bilder (CC BY 4.0) verlangen eine Quellenangabe auf der veröffentlichten Seite.
+
+Das Berlin-Bild für Handys (`public/phone/street.webp`) rendert `tools/street.js` aus der echten Szene. Nach Änderungen an der Szene neu erzeugen:
+
+1. `npm run dev`, dann http://localhost:5174/tools/street.html öffnen und `street.png` speichern. `?t=26` in der Adresse wählt den Zeitpunkt der Passanten.
+2. `cwebp -m 6 -q 70 street.png -o public/phone/street.webp`
+3. Haben sich Kamera oder Monitor verschoben, die angezeigte Monitormitte in `MONITOR` (`src/phone.js`) eintragen.

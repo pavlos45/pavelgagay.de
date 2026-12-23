@@ -88,3 +88,37 @@ body {
   opacity: 1;
   text-decoration: underline;
 }
+
+/* Handys: quadratisches Bild der Szene, die Mitte bleibt in der Mitte. */
+.street {
+  --side: max(100vw, 100vh);
+  left: 50% !important;
+  top: 50% !important;
+  width: var(--side);
+  height: var(--side);
+  margin: calc(var(--side) / -2) 0 0 calc(var(--side) / -2);
+  will-change: transform;
+}
+
+.white {
+  z-index: 3; /* deckt am Ende auch die Links und den Knopf zu */
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#skip {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 22px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  touch-action: manipulation;
+}
