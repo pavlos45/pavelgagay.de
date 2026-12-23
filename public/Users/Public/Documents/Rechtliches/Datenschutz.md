@@ -11,6 +11,7 @@ Weitere Informationen: [Datenschutzerklärung von GitHub](https://docs.github.co
 
 ## Lokale Speicherung
 Der Desktop speichert Einstellungen und von Ihnen angelegte Dateien nur lokal in Ihrem Browser (IndexedDB/localStorage).
+Auf Handys merkt sich die Website dort außerdem, dass das Intro schon gezeigt wurde, damit es nur beim ersten Besuch läuft.
 Diese Daten verlassen Ihr Gerät nicht und lassen sich über die Browser-Einstellungen löschen.
 
 ## Cookies und Tracking
