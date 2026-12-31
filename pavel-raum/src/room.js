@@ -5,6 +5,7 @@ import { createGround, dryShade } from "./ground.js";
 import { createLights } from "./lights.js";
 import { createSky } from "./sky.js";
 import { createSkyTitle } from "./skyTitle.js";
+import { MODELS, modelUrl } from "./models.js";
 import { createPeople } from "./people.js";
 import { createTomatoes, splatTexture } from "./tomatoes.js";
 
@@ -62,16 +63,14 @@ const createSun = (reach, target, radius) => {
 export const loadRoom = async (renderer) => {
   const loader = new GLTFLoader();
   const load = async (name) => {
-    const { scene } = await loader.loadAsync(
-      `${import.meta.env.BASE_URL}models/${name}.glb`,
-    );
+    const { scene } = await loader.loadAsync(modelUrl(name));
     scene.traverse((node) => {
       if (node.isMesh) node.castShadow = node.receiveShadow = true;
     });
     return scene;
   };
   const [desk, computer, city, crate, figures, bags] = await Promise.all(
-    ["desk", "computer", "city", "tomatoes", "people", "bags"].map(load),
+    MODELS.map(load),
   );
   computer.position.y = DESK_HEIGHT;
   crate.position.set(0.61, DESK_HEIGHT, -0.12);

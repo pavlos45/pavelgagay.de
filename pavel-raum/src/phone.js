@@ -1,16 +1,16 @@
 // Ablauf auf Handys: Intro, ein fertiges Bild der Szene, Fahrt in den Monitor, pavel-os.
 // Das Bild rendert tools/street.js aus der echten Szene, siehe README.md.
 import { createIntro } from "./intro.js";
+import { createWelcome } from "./welcome.js";
 
 const MONITOR = "50.09% 54.22%"; // Mitte des Monitors im Bild
-const LOOK = 2.8; // Sekunden, langsam auf den Tisch zu
-const ZOOM = 0.9; // Sekunden, in den Monitor hinein
-const PATIENCE = 20; // Sekunden, danach geht es auf jeden Fall weiter
+const LOOK = 0.8; // Sekunden, langsam auf den Tisch zu
+const ZOOM = 0.7; // Sekunden, in den Monitor hinein
+const PATIENCE = 20; // Sekunden, danach geht es auch ohne fertige Bilder weiter
 
 export const startPhone = async (osUrl) => {
   // replace: „Zurück“ soll nicht wieder im Intro landen.
   const enter = () => location.replace(osUrl);
-  setTimeout(enter, PATIENCE * 1000);
 
   const skip = document.createElement("button");
   skip.id = "skip";
@@ -19,19 +19,31 @@ export const startPhone = async (osUrl) => {
   document.body.append(skip);
 
   try {
+    const welcome = createWelcome();
     const intro = createIntro(document.querySelector("#intro"), false);
-    await intro.loaded;
+    intro.risen.then(welcome.show);
     const street = new Image();
-    street.className = "street";
-    street.alt = "";
-    street.src = `${import.meta.env.BASE_URL}phone/street.webp`;
-    await street.decode();
+    const load = async () => {
+      await intro.loaded;
+      street.className = "street";
+      street.alt = "";
+      street.src = `${import.meta.env.BASE_URL}phone/street.webp`;
+      await street.decode();
+      await intro.risen;
+      return true;
+    };
+    const patience = new Promise((resolve) => setTimeout(resolve, PATIENCE * 1000));
+    const complete = await Promise.race([load(), patience]);
+    welcome.show();
+    await welcome.ready();
+    if (!complete) return enter();
+    setTimeout(enter, 6000); // falls eine Animation hängt
     // pavel-os beginnt weiß, der Monitor auch: So geht das eine ins andere über.
     const white = document.createElement("div");
     white.className = "white";
     document.querySelector("#app").append(street, white);
 
-    await intro.arrived;
+    await intro.zoom();
     intro.dive();
     const total = LOOK + ZOOM;
     street.style.transformOrigin = MONITOR;

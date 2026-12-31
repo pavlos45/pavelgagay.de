@@ -35,7 +35,7 @@
       }
     </script>
     <link rel="stylesheet" href="/src/style.css" />
-    <noscript><style>#intro, #status { display: none; }</style></noscript>
+    <noscript><style>#intro, #welcome, #status { display: none; }</style></noscript>
   </head>
   <body>
     <!-- Sichtbar ohne JavaScript, ohne WebGL 2 und bei Ladefehlern (src/boot.js). Suchmaschinen lesen hier, worum es geht. -->
@@ -65,6 +65,10 @@
     </article>
     <main id="app"></main>
     <div id="intro" aria-hidden="true"></div>
+    <section id="welcome" hidden>
+      <h1>Pavel Gagay</h1>
+      <button type="button">Lädt …</button>
+    </section>
     <nav id="legal" aria-label="Rechtliches">
       <a href="%VITE_OS_URL%?url=/Users/Public/Documents/Rechtliches/Impressum.md" target="_blank" rel="noopener">Impressum</a>
       <a href="%VITE_OS_URL%?url=/Users/Public/Documents/Rechtliches/Datenschutz.md" target="_blank" rel="noopener">Datenschutz</a>

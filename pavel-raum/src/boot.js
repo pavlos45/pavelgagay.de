@@ -1,6 +1,8 @@
 import { startFavicon } from "./favicon.js";
 import { createIntro } from "./intro.js";
+import { preloadModels } from "./models.js";
 import { startPhone } from "./phone.js";
+import { createWelcome } from "./welcome.js";
 
 const OS_URL = import.meta.env.VITE_OS_URL;
 if (!OS_URL) throw new Error("VITE_OS_URL fehlt (siehe README.md)");
@@ -12,6 +14,7 @@ const profile = document.querySelector("#profil");
 // Bleibt auf /, statt umzuleiten: Sonst sehen Suchmaschinen ohne WebGL nur die Adresse von pavel-os.
 const showProfile = () => {
   document.querySelector("#intro")?.remove();
+  document.querySelector("#welcome")?.remove();
   document.querySelector("#app").replaceChildren();
   document.querySelector("#status").textContent = "";
   profile.hidden = false;
@@ -21,11 +24,16 @@ const boot = async () => {
   const root = document.querySelector("#intro");
   if (!reducedMotion) startFavicon();
   const intro = createIntro(root, reducedMotion);
+  const welcome = createWelcome();
+  intro.risen.then(welcome.show);
   try {
-    // Erst das Intro laden, dann three.js und die Modelle.
+    // Erst das Intro laden, dann die Modelle. Die Szene entsteht erst, wenn das Bild steht:
+    // Ihr Aufbau belegt Hauptthread und Grafikkarte und ließe die Bewegung ruckeln.
     await intro.loaded;
+    preloadModels();
+    await intro.risen;
     const { start } = await import("./main.js");
-    await start(OS_URL, intro);
+    await start(OS_URL, intro, welcome);
   } catch (error) {
     console.error("3D-Raum konnte nicht geladen werden:", error);
     showProfile();

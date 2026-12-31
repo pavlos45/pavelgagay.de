@@ -12,17 +12,19 @@ const LAYERS = [
 ];
 const PASSING = { name: "district-blur", extent: 6 }; // Straßennetz, huscht nur im Sturz vorbei
 const RISE = { at: 1.2, time: 1.5 }; // Sekunden: Die Erde gleitet von unten herein
+const PAUSE = RISE.at + RISE.time; // Sekunden: Hier wartet das Intro auf den Besucher
+// Vom Start bis auf die Straße höchstens 3 Sekunden: diese Sprünge und TIME in dive.js.
 const JUMPS = [
-  { at: 3.0, time: 0.5, to: "europe" },
-  { at: 4.2, time: 0.5, to: "germany" },
-  { at: 5.4, time: 0.7, to: "berlin" },
+  { at: PAUSE, time: 0.38, to: "europe" },
+  { at: PAUSE + 0.44, time: 0.38, to: "germany" },
+  { at: PAUSE + 0.88, time: 0.46, to: "berlin" },
 ];
 const LAST_JUMP = JUMPS[JUMPS.length - 1];
 const LANDED = LAST_JUMP.at + LAST_JUMP.time;
-const END = LANDED + 0.8;
+const END = LANDED;
 const LANDING = 0.86; // knapp innerhalb des Bildes, damit der weiche Rand draußen bleibt
 const DRIFT = 0.035; // so weit zoomt das Bild pro Sekunde zwischen den Sprüngen weiter
-const DIVE = 1.1; // Sekunden, Ausblenden in die 3D-Szene
+const DIVE = 0.8; // Sekunden, Ausblenden in die 3D-Szene
 const STEP = 1 / 60;
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -54,9 +56,7 @@ const viewAt = (t, wide) => {
     extent = goal;
     since = at + time;
   }
-  // Über Berlin übernimmt das Schweben in hover().
-  const still = t >= LANDED;
-  return { extent: still ? extent : extent * Math.exp(-DRIFT * (t - since)), blur: 0 };
+  return { extent: extent * Math.exp(-DRIFT * (t - since)), blur: 0 };
 };
 
 const OUTLINE = "berlin-outline"; // gelbe Stadtgrenze, erscheint beim Ankommen über Berlin
@@ -90,7 +90,7 @@ const keyframes = () => {
     frames[OUTLINE].push({
       offset,
       transform: frames.berlin[i].transform,
-      opacity: smooth(LANDED - 0.2, LANDED + 0.25, offset * END),
+      opacity: smooth(LANDED - 0.25, LANDED, offset * END),
     });
     frames.stars.push({
       offset,
@@ -105,7 +105,7 @@ const keyframes = () => {
 const calmKeyframes = () => {
   const frames = {};
   const fade = (name, at, scale) => {
-    frames[name] = [0, at / END, (at + 1) / END, 1].map((offset, i) => ({
+    frames[name] = [0, at / END, (at + 0.9) / END, 1].map((offset, i) => ({
       offset,
       opacity: i < 2 ? 0 : 1,
       transform: `scale(${scale})`,
@@ -113,8 +113,8 @@ const calmKeyframes = () => {
   };
   frames.stars = [{ opacity: 1 }, { opacity: 1 }];
   fade("earth", 1.2, Math.min(1, innerHeight / (innerWidth * 0.625)));
-  fade("berlin", 3.6, 1 / LANDING);
-  fade(OUTLINE, 4.6, 1 / LANDING);
+  fade("berlin", PAUSE, 1 / LANDING);
+  fade(OUTLINE, PAUSE + 0.3, 1 / LANDING);
   return frames;
 };
 
@@ -165,54 +165,40 @@ export const createIntro = (root, reducedMotion) => {
   }
   if (!reducedMotion) queue = queue.then(() => load(PASSING.name));
 
-  let animations = [];
-  const play = async () => {
-    await first;
-    animations = names.map((name) =>
-      canvases[name].animate(frames[name], { duration: END * 1000, fill: "both" }),
-    );
-    const clock = animations[0];
-    // Vor jedem Sprung müssen die nächsten Bilder da sein, sonst bleibt das Bild stehen.
-    const stops = reducedMotion
-      ? [{ at: 3.6, to: "berlin" }]
-      : JUMPS;
-    for (const { at, to } of stops) {
-      let ready = false;
-      loads[to].then(() => (ready = true));
-      while (clock.currentTime < at * 1000 - 40) {
-        await wait((at * 1000 - 40 - clock.currentTime) / 1000);
-      }
-      if (ready) continue;
-      for (const a of animations) a.pause();
-      await loads[to];
-      for (const a of animations) a.play();
+  const animations = first.then(() =>
+    names.map((name) => canvases[name].animate(frames[name], { duration: END * 1000, fill: "both" })),
+  );
+
+  // Die Erde steht. Hier wartet das Bild, während die Szene lädt.
+  const rise = async () => {
+    const all = await animations;
+    while (all[0].currentTime < PAUSE * 1000) {
+      await wait((PAUSE * 1000 - all[0].currentTime) / 1000);
     }
-    if (!reducedMotion) {
-      // Schweben über der Stadt, so lange die Szene noch lädt.
-      stage.animate([{ transform: "scale(1)" }, { transform: "scale(1.07)" }], {
-        duration: 7000,
-        delay: Math.max(0, LANDED * 1000 - clock.currentTime),
-        direction: "alternate",
-        iterations: Infinity,
-        easing: "ease-in-out",
-      });
+    for (const a of all) {
+      a.pause();
+      a.currentTime = PAUSE * 1000;
     }
-    await clock.finished;
-    // Alles Verdeckte freigeben, die Grafikkarte wird jetzt für die Szene gebraucht.
-    for (const name of names) if (!name.startsWith("berlin")) canvases[name].remove();
   };
 
   return {
     loaded: queue,
-    arrived: play(),
+    risen: rise(),
+    /** Zoomt von der Erde bis über Berlin. */
+    zoom: async () => {
+      const all = await animations;
+      for (const a of all) a.play();
+      await all[0].finished;
+      // Alles Verdeckte freigeben, die Grafikkarte wird jetzt für die Szene gebraucht.
+      for (const name of names) if (!name.startsWith("berlin")) canvases[name].remove();
+    },
     /** Stürzt durch das letzte Bild hindurch und gibt den Blick auf die Szene frei. */
     dive: async () => {
       const timing = { duration: DIVE * 1000, fill: "forwards" };
       if (!reducedMotion) {
-        const from = getComputedStyle(stage).transform;
         stage.animate(
           [
-            { transform: from, easing: "cubic-bezier(.6,0,.75,.35)" },
+            { transform: "scale(1)", easing: "cubic-bezier(.6,0,.75,.35)" },
             { transform: "scale(16)" },
           ],
           timing,
@@ -242,7 +228,6 @@ export const createIntro = (root, reducedMotion) => {
         timing,
       ).finished;
       stage.remove();
-      animations = [];
     },
     /** Gibt die Seite für Eingaben frei. */
     remove: () => root.remove(),

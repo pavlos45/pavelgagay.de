@@ -94,6 +94,74 @@ body {
   border: 0;
 }
 
+/* Pause vor dem Zoom. Klicks gelten auf der ganzen Seite, siehe src/welcome.js. */
+#welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 0 6px #000, 0 2px 24px #000;
+  cursor: pointer;
+  animation: appear 0.4s;
+  transition: opacity 0.2s;
+}
+
+#welcome[hidden] {
+  display: none;
+}
+
+#welcome.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#welcome h1 {
+  margin: 0;
+  font-size: clamp(2.75rem, 9vw, 7rem);
+  line-height: 1;
+}
+
+#welcome button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-shadow: inherit;
+  cursor: inherit;
+}
+
+#welcome.ready button {
+  animation: pulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #welcome.ready button {
+    animation: none;
+  }
+}
+
 /* Nur für Screenreader. */
 #status {
   position: fixed;

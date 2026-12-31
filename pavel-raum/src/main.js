@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createCameraRig } from "./cameraRig.js";
-import { createDive } from "./dive.js";
+import { createDive, TIME } from "./dive.js";
 import { createFlatScreen } from "./flatScreen.js";
 import { loadRoom } from "./room.js";
 
@@ -22,7 +22,7 @@ const loadFrame = (parent, url) => {
 };
 
 /** Baut die Szene hinter dem Ladebildschirm auf und übernimmt dann von ihm. */
-export const start = async (osUrl, intro) => {
+export const start = async (osUrl, intro, welcome) => {
   const app = document.querySelector("#app");
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
@@ -231,14 +231,16 @@ export const start = async (osUrl, intro) => {
   for (let i = 0; i < 8; i++) {
     await nextFrame();
     rig.snap();
-    rehearsal.update(i ? 0.38 : 0, camera);
+    rehearsal.update(i ? TIME / 7 : 0, camera);
     update(0, camera, 0);
     render();
   }
-  await intro.arrived;
+  await welcome.ready();
+  await intro.zoom();
   const land = () => {
     dive = null;
     intro.remove();
+    welcome.remove();
     showTitle();
     document.querySelector("#status").textContent = "";
   };
