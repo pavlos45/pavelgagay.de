@@ -1,4 +1,4 @@
-// Pause nach dem Aufstieg der Erde: Ladering und Aufforderung. Weiter geht es mit Klick, Tippen oder Taste.
+// Pause nach dem Aufstieg der Erde: Aufforderung zum Start. Weiter geht es mit Klick, Tippen oder Taste.
 const KEYS = ["Enter", " ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Escape"];
 
 const isStart = (event) => {
@@ -21,15 +21,14 @@ export const createWelcome = (intro, reducedMotion) => {
   let start;
   const started = new Promise((resolve) => (start = resolve));
 
-  // Welle vom Klickpunkt aus, bei Tasten vom Ring aus.
+  // Welle vom Klickpunkt aus, bei Tasten aus der Mitte der Erde.
   const wave = (event) => {
     if (reducedMotion) return;
-    const ring = root.querySelector("svg").getBoundingClientRect();
     const byPointer = event.type === "click" && event.detail > 0;
     const element = document.createElement("i");
     element.className = "wave";
-    element.style.left = `${byPointer ? event.clientX : ring.left + ring.width / 2}px`;
-    element.style.top = `${byPointer ? event.clientY : ring.top + ring.height / 2}px`;
+    element.style.left = `${byPointer ? event.clientX : innerWidth / 2}px`;
+    element.style.top = `${byPointer ? event.clientY : innerHeight / 2}px`;
     element.addEventListener("animationend", () => element.remove());
     document.body.append(element);
   };
@@ -61,12 +60,10 @@ export const createWelcome = (intro, reducedMotion) => {
 
   return {
     show: () => (root.hidden = false),
-    /** Ladefortschritt von 0 bis 1. */
-    progress: (value) => root.style.setProperty("--progress", value),
     /** Alles ist geladen. Löst auf, sobald der Besucher startet. */
     ready: () => {
       ready = true;
-      root.style.setProperty("--progress", 1);
+      intro.progress(1);
       refresh();
       return started;
     },

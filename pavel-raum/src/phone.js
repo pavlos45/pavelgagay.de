@@ -25,7 +25,7 @@ export const startPhone = async (osUrl) => {
     const street = new Image();
     const load = async () => {
       await intro.loaded;
-      welcome.progress(0.6);
+      intro.progress(0.6);
       street.className = "street";
       street.alt = "";
       street.src = `${import.meta.env.BASE_URL}phone/street.webp`;

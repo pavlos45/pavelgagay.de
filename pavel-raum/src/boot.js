@@ -30,8 +30,8 @@ const boot = async () => {
     // Erst das Intro laden, dann die Modelle. Die Szene entsteht erst, wenn das Bild steht:
     // Ihr Aufbau belegt Hauptthread und Grafikkarte und ließe die Bewegung ruckeln.
     await intro.loaded;
-    welcome.progress(0.15);
-    preloadModels((part) => welcome.progress(0.15 + 0.7 * part));
+    intro.progress(0.15);
+    preloadModels((part) => intro.progress(0.15 + 0.7 * part));
     await intro.risen;
     const { start } = await import("./main.js");
     await start(OS_URL, intro, welcome);

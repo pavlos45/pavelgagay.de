@@ -2,6 +2,8 @@
 // Fertige Bilder und reine transform/opacity-Animationen laufen im Compositor weiter,
 // auch wenn der Aufbau der 3D-Szene den Hauptthread blockiert.
 
+import { createLight } from "./light.js";
+
 // Bildhöhe am Boden in Kilometern, siehe blender/intro.py.
 const LAYERS = [
   { name: "earth", extent: 15030 },
@@ -138,6 +140,7 @@ export const createIntro = (root, reducedMotion) => {
   canvases[PASSING.name] = passing;
   if (!reducedMotion) stage.append(passing);
   root.append(stage);
+  const light = createLight(stage);
 
   // Dekodiert abseits des Hauptthreads und legt das Bild fertig auf die Grafikkarte.
   const load = async (name) => {
@@ -180,6 +183,7 @@ export const createIntro = (root, reducedMotion) => {
       a.pause();
       a.currentTime = PAUSE * 1000;
     }
+    light.show(getComputedStyle(canvases.earth).transform);
   };
 
   // Nachgeben beim Drücken. Liegt auf der Bühne, die Zoom-Animationen liegen auf den Bildern.
@@ -192,11 +196,13 @@ export const createIntro = (root, reducedMotion) => {
   return {
     press: () => press(0.97, 140, "cubic-bezier(.2,.8,.3,1)"),
     release: () => press(1, 420, "cubic-bezier(.3,1.8,.5,1)"),
+    progress: light.progress,
     loaded: queue,
     risen: rise(),
     /** Zoomt von der Erde bis über Berlin. */
     zoom: async () => {
       const all = await animations;
+      light.hide();
       for (const a of all) a.play();
       if (!reducedMotion) {
         stage.animate(
@@ -209,6 +215,7 @@ export const createIntro = (root, reducedMotion) => {
         );
       }
       await all[0].finished;
+      light.remove();
       // Alles Verdeckte freigeben, die Grafikkarte wird jetzt für die Szene gebraucht.
       for (const name of names) if (!name.startsWith("berlin")) canvases[name].remove();
     },
