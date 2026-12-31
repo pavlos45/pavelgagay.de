@@ -19,26 +19,23 @@ export const startPhone = async (osUrl) => {
   document.body.append(skip);
 
   try {
-    const intro = createIntro(document.querySelector("#intro"), false);
-    const welcome = createWelcome(intro, false);
-    intro.risen.then(welcome.show);
+    const welcome = createWelcome({ images: 0.75, street: 0.25 }, false);
+    const intro = createIntro(document.querySelector("#intro"), false, (part) => welcome.progress("images", part));
     const street = new Image();
     const load = async () => {
       await intro.loaded;
-      intro.progress(0.6);
       street.className = "street";
       street.alt = "";
       street.src = `${import.meta.env.BASE_URL}phone/street.webp`;
       await street.decode();
-      await intro.risen;
+      welcome.progress("street", 1);
       return true;
     };
     const patience = new Promise((resolve) => setTimeout(resolve, PATIENCE * 1000));
     const complete = await Promise.race([load(), patience]);
-    welcome.show();
     await welcome.ready();
     if (!complete) return enter();
-    setTimeout(enter, 9000); // falls eine Animation hängt
+    setTimeout(enter, 11000); // falls eine Animation hängt
     // pavel-os beginnt weiß, der Monitor auch: So geht das eine ins andere über.
     const white = document.createElement("div");
     white.className = "white";

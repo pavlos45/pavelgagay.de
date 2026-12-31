@@ -5,10 +5,8 @@ import * as THREE from "three";
  * Ersetzt den CSS3DRenderer: Safari zeichnet iframes in dessen verschachtelten
  * 3D-Ebenen (preserve-3d) verschoben. Eine einzige Matrix auf dem Element stimmt überall.
  */
-export const createFlatScreen = (element, { position, width, height }, pixels) => {
-  const layer = document.createElement("div");
+export const createFlatScreen = (layer, element, { position, width, height }, pixels) => {
   layer.style.overflow = "hidden";
-  layer.append(element);
   Object.assign(element.style, {
     position: "absolute",
     left: 0,
@@ -27,7 +25,6 @@ export const createFlatScreen = (element, { position, width, height }, pixels) =
   const matrix = new THREE.Matrix4();
 
   return {
-    layer,
     render: (camera) => {
       const w = innerWidth / 2;
       const h = innerHeight / 2;

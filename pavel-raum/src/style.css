@@ -74,94 +74,6 @@ body {
   will-change: transform, opacity;
 }
 
-/* Lichtsaum um die Erde, siehe src/light.js. Gleiche Lage wie die Bilder. */
-#intro .light {
-  --progress: 0;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100vw, 160vh);
-  height: max(62.5vw, 100vh);
-  margin: calc(max(62.5vw, 100vh) / -2) 0 0 calc(max(100vw, 160vh) / -2);
-  overflow: visible;
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-
-#intro .light.on {
-  opacity: 1;
-}
-
-#intro .light path {
-  fill: none;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - var(--progress));
-  transition: stroke-dashoffset 1.4s cubic-bezier(0.3, 0, 0.3, 1);
-}
-
-/* Vier schwache Streifen ergeben einen weichen Schein, ohne teuren Filter. */
-#intro .light .haze {
-  stroke: #6fb1ff;
-  stroke-opacity: 0.05;
-  stroke-width: 30;
-}
-
-#intro .light .wide {
-  stroke: #6fb1ff;
-  stroke-opacity: 0.08;
-  stroke-width: 20;
-}
-
-#intro .light .mid {
-  stroke: #8fc3ff;
-  stroke-opacity: 0.14;
-  stroke-width: 12;
-}
-
-#intro .light .soft {
-  mask-image: none;
-  stroke: #a9d2ff;
-  stroke-opacity: 0.3;
-  stroke-width: 6;
-}
-
-#intro .light .core {
-  stroke: #fff;
-  stroke-width: 2.5;
-}
-
-#intro .light .sun {
-  transform: rotate(calc(var(--reach, 0rad) * (2 * var(--progress) - 1)));
-  transform-origin: 800px 500px;
-  transition: transform 1.4s cubic-bezier(0.3, 0, 0.3, 1), opacity 0.5s 0.5s;
-}
-
-/* Geschlossen: schneller fertig werden, kurz aufleuchten, dann leise weiterglühen. */
-#intro .light.full path,
-#intro .light.full .sun {
-  transition-duration: 0.6s;
-}
-
-#intro .light.full .sun {
-  opacity: 0;
-}
-
-#intro .light.full.on {
-  animation: glow 2.6s 1.5s ease-in-out infinite alternate, flash 0.9s 0.6s ease-out;
-}
-
-@keyframes flash {
-  25% {
-    filter: brightness(1.6) drop-shadow(0 0 18px #a9d2ff);
-  }
-}
-
-@keyframes glow {
-  to {
-    opacity: 0.45;
-  }
-}
-
 #intro .soft {
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
     linear-gradient(transparent, #000 7%, #000 93%, transparent);
@@ -182,102 +94,118 @@ body {
   border: 0;
 }
 
-/* Pause vor dem Zoom. Klicks gelten auf der ganzen Seite, siehe src/welcome.js. */
+/* Kommandozeile beim Laden. Klicks gelten auf der ganzen Seite, siehe src/welcome.js. */
 #welcome {
   position: fixed;
   inset: 0;
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  padding-bottom: max(5.5rem, 8vh);
+  background: #0b0b0b;
+  color: #d6d6d2;
+  font: clamp(13px, 0.6rem + 0.7vw, 22px) / 1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  animation: appear 0.6s;
-  transition: opacity 0.25s, transform 0.25s;
+  transition: background-color 0.45s 0.1s;
 }
 
 #welcome[hidden] {
   display: none;
 }
 
-#welcome.gone {
-  opacity: 0;
-  transform: scale(1.08);
-  pointer-events: none;
+.terminal {
+  padding: 0 clamp(20px, 4vw, 64px) max(6rem, 9vh);
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+
+/* Jede Zeile hat von Anfang an ihren Platz, damit nichts springt. */
+.terminal p {
+  min-height: 1.6em;
+  margin: 0;
+  white-space: pre;
+}
+
+.terminal i {
+  color: #8f8f8a;
+  font-style: normal;
+}
+
+.terminal p.active::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-left: 0.3em;
+  background: #ffd84a;
+  vertical-align: -0.2em;
+  animation: blink 1s steps(1) infinite;
+}
+
+.terminal .prompt {
+  margin-top: 1.6em;
+  visibility: hidden;
+}
+
+#welcome.ready .prompt {
+  visibility: visible;
 }
 
 #welcome button {
-  display: grid;
-  justify-items: center;
-  gap: 0.9rem;
-  padding: 0.5rem 1rem;
+  padding: 0;
   border: 0;
   background: none;
   color: #fff;
   font: inherit;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  text-shadow: 0 0 4px #000, 0 1px 14px #000;
   cursor: inherit;
 }
 
-/* Beim Laden zeigt nur das Licht um die Erde den Fortschritt. Screenreader lesen den Text trotzdem. */
-#welcome span {
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.4s, transform 0.4s;
-}
-
-#welcome.ready span {
-  opacity: 1;
-  transform: none;
+#welcome kbd {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 1px solid;
+  border-radius: 4px;
+  color: #ffd84a;
+  font: inherit;
 }
 
 #welcome button:focus-visible {
   outline: 2px solid #fff;
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
 
-.wave {
-  position: fixed;
-  z-index: 2;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border: 2px solid #fff;
-  border-radius: 50%;
+#welcome.down kbd,
+#welcome.gone kbd {
+  border-color: #ffd84a;
+  background: #ffd84a;
+  color: #0b0b0b;
+}
+
+#welcome.gone {
+  background-color: transparent;
   pointer-events: none;
-  animation: wave 0.7s cubic-bezier(0.1, 0.6, 0.3, 1) both;
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
+#welcome.gone .terminal {
+  transform: translateY(-100vh);
 }
 
-@keyframes wave {
-  from {
-    opacity: 0.9;
-    transform: scale(0.3);
-  }
-
-  to {
+@keyframes blink {
+  50% {
     opacity: 0;
-    transform: scale(9);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #welcome.gone {
+  #welcome.gone .terminal {
+    opacity: 0;
     transform: none;
+    transition: none;
   }
 
-  #intro .light.full {
+  .terminal p.active::after {
     animation: none;
   }
 }

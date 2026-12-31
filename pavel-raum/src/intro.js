@@ -2,8 +2,6 @@
 // Fertige Bilder und reine transform/opacity-Animationen laufen im Compositor weiter,
 // auch wenn der Aufbau der 3D-Szene den Hauptthread blockiert.
 
-import { createLight } from "./light.js";
-
 // Bildhöhe am Boden in Kilometern, siehe blender/intro.py.
 const LAYERS = [
   { name: "earth", extent: 15030 },
@@ -13,10 +11,10 @@ const LAYERS = [
   { name: "berlin", extent: 60 },
 ];
 const PASSING = { name: "district-blur", extent: 6 }; // Straßennetz, huscht nur im Sturz vorbei
-const RISE = { at: 1.2, time: 1.5 }; // Sekunden: Die Erde gleitet von unten herein
-const PAUSE = RISE.at + RISE.time; // Sekunden: Hier wartet das Intro auf den Besucher
-const WINDUP = 0.22; // Sekunden: Nach dem Start weicht das Bild erst zurück und holt Schwung
-// Vom Start bis auf die Straße gut 5 Sekunden: diese Sprünge und TIME in dive.js.
+const RISE = { at: 0.25, time: 1.4 }; // Sekunden: Die Erde gleitet von unten herein, während die Kommandozeile weicht
+const PAUSE = RISE.at + RISE.time; // Sekunden: Die Erde steht
+const WINDUP = 0.22; // Sekunden: Das Bild weicht erst zurück und holt Schwung
+// Vom Start bis auf die Straße gut 7 Sekunden: Aufstieg: diese Sprünge und TIME in dive.js.
 const JUMPS = [
   { at: PAUSE + WINDUP, time: 0.8, to: "europe" },
   { at: PAUSE + WINDUP + 1.0, time: 0.8, to: "germany" },
@@ -115,13 +113,14 @@ const calmKeyframes = () => {
     }));
   };
   frames.stars = [{ opacity: 1 }, { opacity: 1 }];
-  fade("earth", 1.2, Math.min(1, innerHeight / (innerWidth * 0.625)));
-  fade("berlin", PAUSE, 1 / LANDING);
-  fade(OUTLINE, PAUSE + 0.3, 1 / LANDING);
+  fade("earth", RISE.at, Math.min(1, innerHeight / (innerWidth * 0.625)));
+  fade("berlin", PAUSE + 0.4, 1 / LANDING);
+  fade(OUTLINE, PAUSE + 0.7, 1 / LANDING);
   return frames;
 };
 
-export const createIntro = (root, reducedMotion) => {
+/** Lädt die Bilder und meldet den Fortschritt. Die Bewegung beginnt erst mit zoom(). */
+export const createIntro = (root, reducedMotion, onProgress) => {
   const frames = reducedMotion ? calmKeyframes() : keyframes();
   const names = Object.keys(frames);
   const canvases = {};
@@ -140,9 +139,9 @@ export const createIntro = (root, reducedMotion) => {
   canvases[PASSING.name] = passing;
   if (!reducedMotion) stage.append(passing);
   root.append(stage);
-  const light = createLight(stage);
 
   // Dekodiert abseits des Hauptthreads und legt das Bild fertig auf die Grafikkarte.
+  let done = 0;
   const load = async (name) => {
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}intro/${name}.webp`);
@@ -156,6 +155,7 @@ export const createIntro = (root, reducedMotion) => {
       // Ein fehlendes Bild soll die Seite nicht aufhalten.
       console.error("Intro-Bild fehlt:", error);
     }
+    onProgress(++done / stage.children.length);
   };
 
   // Der Reihe nach laden, damit die ersten Bilder zuerst da sind.
@@ -170,52 +170,30 @@ export const createIntro = (root, reducedMotion) => {
   if (!reducedMotion) queue = queue.then(() => load(PASSING.name));
 
   const animations = first.then(() =>
-    names.map((name) => canvases[name].animate(frames[name], { duration: END * 1000, fill: "both" })),
+    names.map((name) => {
+      const animation = canvases[name].animate(frames[name], { duration: END * 1000, fill: "both" });
+      animation.pause();
+      return animation;
+    }),
   );
 
-  // Die Erde steht. Hier wartet das Bild, während die Szene lädt.
-  const rise = async () => {
-    const all = await animations;
-    while (all[0].currentTime < PAUSE * 1000) {
-      await wait((PAUSE * 1000 - all[0].currentTime) / 1000);
-    }
-    for (const a of all) {
-      a.pause();
-      a.currentTime = PAUSE * 1000;
-    }
-    light.show(getComputedStyle(canvases.earth).transform);
-  };
-
-  // Nachgeben beim Drücken. Liegt auf der Bühne, die Zoom-Animationen liegen auf den Bildern.
-  const press = (to, duration, easing) => {
-    if (reducedMotion) return;
-    const from = getComputedStyle(stage).transform;
-    stage.animate([{ transform: from }, { transform: `scale(${to})` }], { duration, easing, fill: "forwards" });
-  };
-
   return {
-    press: () => press(0.97, 140, "cubic-bezier(.2,.8,.3,1)"),
-    release: () => press(1, 420, "cubic-bezier(.3,1.8,.5,1)"),
-    progress: light.progress,
     loaded: queue,
-    risen: rise(),
-    /** Zoomt von der Erde bis über Berlin. */
+    /** Lässt die Erde aufsteigen und zoomt bis über Berlin. */
     zoom: async () => {
       const all = await animations;
-      light.hide();
       for (const a of all) a.play();
       if (!reducedMotion) {
         stage.animate(
           [
-            { transform: getComputedStyle(stage).transform, easing: "cubic-bezier(.3,0,.3,1)" },
+            { transform: "scale(1)", easing: "cubic-bezier(.3,0,.3,1)" },
             { transform: "scale(.94)", offset: 0.25, easing: "cubic-bezier(.5,0,.3,1)" },
             { transform: "scale(1)" },
           ],
-          { duration: WINDUP * 4000, fill: "forwards" },
+          { delay: PAUSE * 1000, duration: WINDUP * 4000 },
         );
       }
       await all[0].finished;
-      light.remove();
       // Alles Verdeckte freigeben, die Grafikkarte wird jetzt für die Szene gebraucht.
       for (const name of names) if (!name.startsWith("berlin")) canvases[name].remove();
     },

@@ -23,18 +23,13 @@ const showProfile = () => {
 const boot = async () => {
   const root = document.querySelector("#intro");
   if (!reducedMotion) startFavicon();
-  const intro = createIntro(root, reducedMotion);
-  const welcome = createWelcome(intro, reducedMotion);
-  intro.risen.then(welcome.show);
+  const welcome = createWelcome({ images: 0.2, models: 0.6, room: 0.1, desktop: 0.1 }, reducedMotion);
+  const intro = createIntro(root, reducedMotion, (part) => welcome.progress("images", part));
   try {
-    // Erst das Intro laden, dann die Modelle. Die Szene entsteht erst, wenn das Bild steht:
-    // Ihr Aufbau belegt Hauptthread und Grafikkarte und ließe die Bewegung ruckeln.
-    await intro.loaded;
-    intro.progress(0.15);
-    preloadModels((part) => intro.progress(0.15 + 0.7 * part));
-    await intro.risen;
+    // Alles lädt gleichzeitig. Bewegt wird erst nach dem Start, hier kann also nichts ruckeln.
+    const models = preloadModels((part) => welcome.progress("models", part));
     const { start } = await import("./main.js");
-    await start(OS_URL, intro, welcome);
+    await start(OS_URL, intro, welcome, models);
   } catch (error) {
     console.error("3D-Raum konnte nicht geladen werden:", error);
     showProfile();

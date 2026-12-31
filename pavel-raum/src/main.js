@@ -14,16 +14,27 @@ const loadFrame = (parent, url) => {
   frame.src = url;
   frame.title = "Pavel OS";
   parent.append(frame);
-  // Vor dem Start laden, damit die erste Fahrt nicht ruckelt. Höchstens 8 s warten.
+  // Vor dem Start laden, damit die erste Fahrt nicht ruckelt. Höchstens 12 s warten.
   return Promise.race([
     new Promise((resolve) => frame.addEventListener("load", resolve)),
-    new Promise((resolve) => setTimeout(resolve, 8000)),
+    new Promise((resolve) => setTimeout(resolve, 12000)),
   ]);
 };
 
 /** Baut die Szene hinter dem Ladebildschirm auf und übernimmt dann von ihm. */
-export const start = async (osUrl, intro, welcome) => {
+export const start = async (osUrl, intro, welcome, models) => {
   const app = document.querySelector("#app");
+
+  // pavel-os lädt neben den Modellen. Das iframe darf danach nicht mehr umziehen, sonst lädt es neu.
+  const screenLayer = document.createElement("div");
+  const screenElement = document.createElement("div");
+  screenElement.className = "screen";
+  screenElement.inert = true;
+  screenElement.style.width = `${SCREEN_PIXELS}px`;
+  screenElement.style.height = `${(SCREEN_PIXELS * 9) / 16}px`;
+  screenLayer.append(screenElement);
+  app.append(screenLayer);
+  const desktop = loadFrame(screenElement, osUrl).then(() => welcome.progress("desktop", 1));
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
 
@@ -38,16 +49,14 @@ export const start = async (osUrl, intro, welcome) => {
   renderer.toneMappingExposure = 1.12;
   const canvas = renderer.domElement;
 
-  const { room, pick, tomatoes, screenArea, update, reflect, showTitle } = await loadRoom(renderer);
+  const { room, pick, tomatoes, screenArea, update, reflect, showTitle } = await models.then(() => loadRoom(renderer));
+  welcome.progress("room", 1);
   // Tisch, Computer und Stadt stehen still (Passanten bringen eigene Schatten mit), also reicht eine einmalige Schattenberechnung.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
-  const screenElement = document.createElement("div");
-  screenElement.className = "screen";
-  screenElement.inert = true;
-  const flatScreen = createFlatScreen(screenElement, screenArea, SCREEN_PIXELS);
-  app.append(flatScreen.layer, canvas);
+  const flatScreen = createFlatScreen(screenLayer, screenElement, screenArea, SCREEN_PIXELS);
+  app.append(canvas);
 
   // Abstand, bei dem eine Fläche w x h vollständig ins Bild passt.
   const fit = (w, h) =>
@@ -222,7 +231,7 @@ export const start = async (osUrl, intro, welcome) => {
   addEventListener("resize", resize);
   resize();
 
-  await loadFrame(screenElement, osUrl);
+  await Promise.all([desktop, intro.loaded]);
 
   // Hinter dem Ladebildschirm einmal aus jeder Höhe zeichnen: Danach liegen alle Shader
   // und Texturen auf der Grafikkarte und der Sturz ruckelt nicht.
