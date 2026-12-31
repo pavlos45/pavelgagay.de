@@ -7,7 +7,7 @@
 
 `src/boot.js` startet den Ladebildschirm und lädt dahinter Bilder, Szene und `pavel-os` gleichzeitig. Ohne WebGL 2 oder bei einem Ladefehler zeigt es die Textfassung aus `index.html` (`#profil`). Sie ist auch das, was Suchmaschinen lesen.
 `src/phone.js` ist der Ablauf auf Handys: Intro, Bild der Szene, Fahrt in den Monitor, `pavel-os`. Er läuft nur beim ersten Besuch (`introSeen` im localStorage) und nicht bei „Bewegung reduzieren“.
-`src/intro.js` zeigt den Zoom vom All bis über Berlin. Zeiten stehen in `RISE`, `PAUSE` und `JUMPS`. Davor liegt eine Kommandozeile mit echtem Ladebalken (`src/welcome.js`). Sie wartet, bis alles geladen ist und der Besucher klickt oder eine Taste drückt. Vom Start bis auf die Straße vergehen gut 7 Sekunden. Es animiert nur fertige Bilder mit `transform` und `opacity`, damit der Aufbau der Szene es nicht anhält.
+`src/intro.js` zeigt den Zoom vom All bis über Berlin. Zeiten stehen in `PRINT`, `MORPH`, `PAUSE` und `JUMPS`. Davor liegt eine Kommandozeile mit echtem Ladebalken (`src/welcome.js`). Sie wartet, bis alles geladen ist und der Besucher klickt oder eine Taste drückt. Dann druckt sie die Erde aus Textzeichen (`src/print.js`), und aus den Zeichen wird das Foto. Vom Start bis auf die Straße vergehen gut 7 Sekunden. Es animiert nur fertige Bilder mit `transform` und `opacity`, damit der Aufbau der Szene es nicht anhält.
 `src/dive.js` lässt die Kamera danach aus 95 m Höhe an ihren Platz stürzen.
 `src/room.js` lädt die sechs Modelle aus `public/models` und setzt das Licht (goldene Stunde).
 `src/sky.js` zeichnet den Himmel, `src/ground.js` den nassen Asphalt mit echtem Spiegelbild.

@@ -102,6 +102,7 @@ export const createWelcome = (weights, reducedMotion) => {
   const asked = run();
 
   return {
+    text: root.querySelector(".terminal"),
     /** Meldet, wie weit ein Ladeschritt ist (0 bis 1). */
     progress: (name, part) => (parts[name] = part),
     /** Alles ist geladen. Löst auf, sobald der Besucher startet. */

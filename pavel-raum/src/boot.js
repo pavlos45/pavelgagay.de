@@ -24,7 +24,11 @@ const boot = async () => {
   const root = document.querySelector("#intro");
   if (!reducedMotion) startFavicon();
   const welcome = createWelcome({ images: 0.2, models: 0.6, room: 0.1, desktop: 0.1 }, reducedMotion);
-  const intro = createIntro(root, reducedMotion, (part) => welcome.progress("images", part));
+  const intro = createIntro(root, {
+    reducedMotion,
+    text: welcome.text,
+    onProgress: (part) => welcome.progress("images", part),
+  });
   try {
     // Alles lädt gleichzeitig. Bewegt wird erst nach dem Start, hier kann also nichts ruckeln.
     const models = preloadModels((part) => welcome.progress("models", part));

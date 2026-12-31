@@ -20,7 +20,11 @@ export const startPhone = async (osUrl) => {
 
   try {
     const welcome = createWelcome({ images: 0.75, street: 0.25 }, false);
-    const intro = createIntro(document.querySelector("#intro"), false, (part) => welcome.progress("images", part));
+    const intro = createIntro(document.querySelector("#intro"), {
+      reducedMotion: false,
+      text: welcome.text,
+      onProgress: (part) => welcome.progress("images", part),
+    });
     const street = new Image();
     const load = async () => {
       await intro.loaded;
