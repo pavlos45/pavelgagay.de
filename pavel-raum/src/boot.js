@@ -7,6 +7,16 @@ if (!OS_URL) throw new Error("VITE_OS_URL fehlt (siehe README.md)");
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const profile = document.querySelector("#profil");
+
+// Bleibt auf /, statt umzuleiten: Sonst sehen Suchmaschinen ohne WebGL nur die Adresse von pavel-os.
+const showProfile = () => {
+  document.querySelector("#intro")?.remove();
+  document.querySelector("#app").replaceChildren();
+  document.querySelector("#status").textContent = "";
+  profile.hidden = false;
+};
+
 const boot = async () => {
   const root = document.querySelector("#intro");
   if (!reducedMotion) startFavicon();
@@ -17,9 +27,8 @@ const boot = async () => {
     const { start } = await import("./main.js");
     await start(OS_URL, intro);
   } catch (error) {
-    // Ohne 3D-Raum bleibt immer noch die eigentliche Website.
     console.error("3D-Raum konnte nicht geladen werden:", error);
-    location.replace(OS_URL);
+    showProfile();
   }
 };
 
@@ -41,8 +50,9 @@ const isFirstVisit = () => {
   }
 };
 
+profile.hidden = true;
 if (!hasWebGL()) {
-  location.replace(OS_URL);
+  showProfile();
 } else if (!isPhone) {
   boot();
 } else if (!reducedMotion && isFirstVisit()) {

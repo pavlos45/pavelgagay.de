@@ -12,6 +12,42 @@ body {
   inset: 0;
 }
 
+/* Textfassung der Startseite, liegt unter Intro und Szene. */
+#profil {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  color: #fff;
+  line-height: 1.6;
+}
+
+#profil[hidden] {
+  display: none;
+}
+
+#profil > div {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+}
+
+#profil h1 {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+#profil a {
+  color: inherit;
+}
+
+#profil .open {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  background: #fff;
+  color: #000;
+  text-decoration: none;
+}
+
 #intro {
   position: fixed;
   inset: 0;

@@ -5,7 +5,7 @@
 - `npm run dev`: http://localhost:5174 (`pavel-os` muss auf Port 3000 laufen)
 - `VITE_OS_URL=https://… npm run build`: Produktions-Build mit der Adresse von `pavel-os`
 
-`src/boot.js` startet den Ladebildschirm und lädt erst danach three.js und die Szene. Browser ohne WebGL 2 leitet es zu `pavel-os` weiter, ebenso bei einem Ladefehler.
+`src/boot.js` startet den Ladebildschirm und lädt erst danach three.js und die Szene. Ohne WebGL 2 oder bei einem Ladefehler zeigt es die Textfassung aus `index.html` (`#profil`). Sie ist auch das, was Suchmaschinen lesen.
 `src/phone.js` ist der Ablauf auf Handys: Intro, Bild der Szene, Fahrt in den Monitor, `pavel-os`. Er läuft nur beim ersten Besuch (`introSeen` im localStorage) und nicht bei „Bewegung reduzieren“.
 `src/intro.js` zeigt den Zoom vom All bis über Berlin. Zeiten stehen in `RISE`, `JUMPS` und `END`. Es animiert nur fertige Bilder mit `transform` und `opacity`, damit der Aufbau der Szene es nicht anhält.
 `src/dive.js` lässt die Kamera danach aus 95 m Höhe an ihren Platz stürzen.
