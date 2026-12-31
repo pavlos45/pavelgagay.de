@@ -138,6 +138,18 @@ body {
   cursor: inherit;
 }
 
+/* Beim Laden zeigt nur der Ring den Fortschritt. Screenreader lesen den Text trotzdem. */
+#welcome span {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+#welcome.ready span {
+  opacity: 1;
+  transform: none;
+}
+
 #welcome button:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;
