@@ -219,7 +219,10 @@ export const createIntro = (root, { reducedMotion, onProgress, text }) => {
     for (const name of names) animate(canvases[name], frames[name]);
     print?.element.remove();
     print = null;
-    if (reducedMotion) return;
+    if (reducedMotion) {
+      animate(text, [{ opacity: 1 }, { opacity: 0, offset: 0.06 }, { opacity: 0 }]);
+      return;
+    }
     if (!samples.earth || !samples.stars) {
       // Ohne Vorlage (Ladefehler) weicht das Terminal einfach.
       const away = "translateY(-110vh)";
