@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 const HEIGHT = 95; // Meter über der Straße
-export const TIME = 1.5; // Sekunden
+export const TIME = 2.2; // Sekunden
 
 /** Sturz von oben an den Platz, den die Kamerafahrt vorgibt. */
 export const createDive = () => {

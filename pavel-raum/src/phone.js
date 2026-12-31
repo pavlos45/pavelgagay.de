@@ -4,8 +4,8 @@ import { createIntro } from "./intro.js";
 import { createWelcome } from "./welcome.js";
 
 const MONITOR = "50.09% 54.22%"; // Mitte des Monitors im Bild
-const LOOK = 0.8; // Sekunden, langsam auf den Tisch zu
-const ZOOM = 0.7; // Sekunden, in den Monitor hinein
+const LOOK = 1.2; // Sekunden, langsam auf den Tisch zu
+const ZOOM = 0.9; // Sekunden, in den Monitor hinein
 const PATIENCE = 20; // Sekunden, danach geht es auch ohne fertige Bilder weiter
 
 export const startPhone = async (osUrl) => {
@@ -19,12 +19,13 @@ export const startPhone = async (osUrl) => {
   document.body.append(skip);
 
   try {
-    const welcome = createWelcome();
     const intro = createIntro(document.querySelector("#intro"), false);
+    const welcome = createWelcome(intro, false);
     intro.risen.then(welcome.show);
     const street = new Image();
     const load = async () => {
       await intro.loaded;
+      welcome.progress(0.6);
       street.className = "street";
       street.alt = "";
       street.src = `${import.meta.env.BASE_URL}phone/street.webp`;
@@ -37,7 +38,7 @@ export const startPhone = async (osUrl) => {
     welcome.show();
     await welcome.ready();
     if (!complete) return enter();
-    setTimeout(enter, 6000); // falls eine Animation hängt
+    setTimeout(enter, 9000); // falls eine Animation hängt
     // pavel-os beginnt weiß, der Monitor auch: So geht das eine ins andere über.
     const white = document.createElement("div");
     white.className = "white";

@@ -7,7 +7,7 @@
 
 `src/boot.js` startet den Ladebildschirm und lädt erst danach three.js und die Szene. Ohne WebGL 2 oder bei einem Ladefehler zeigt es die Textfassung aus `index.html` (`#profil`). Sie ist auch das, was Suchmaschinen lesen.
 `src/phone.js` ist der Ablauf auf Handys: Intro, Bild der Szene, Fahrt in den Monitor, `pavel-os`. Er läuft nur beim ersten Besuch (`introSeen` im localStorage) und nicht bei „Bewegung reduzieren“.
-`src/intro.js` zeigt den Zoom vom All bis über Berlin. Zeiten stehen in `RISE`, `PAUSE` und `JUMPS`. Nach dem Aufstieg der Erde wartet es, bis die Szene geladen ist und der Besucher klickt oder eine Taste drückt (`src/welcome.js`). Vom Start bis auf die Straße vergehen höchstens 3 Sekunden. Es animiert nur fertige Bilder mit `transform` und `opacity`, damit der Aufbau der Szene es nicht anhält.
+`src/intro.js` zeigt den Zoom vom All bis über Berlin. Zeiten stehen in `RISE`, `PAUSE` und `JUMPS`. Nach dem Aufstieg der Erde wartet es, bis die Szene geladen ist und der Besucher klickt oder eine Taste drückt (`src/welcome.js`). Vom Start bis auf die Straße vergehen gut 5 Sekunden. Es animiert nur fertige Bilder mit `transform` und `opacity`, damit der Aufbau der Szene es nicht anhält.
 `src/dive.js` lässt die Kamera danach aus 95 m Höhe an ihren Platz stürzen.
 `src/room.js` lädt die sechs Modelle aus `public/models` und setzt das Licht (goldene Stunde).
 `src/sky.js` zeichnet den Himmel, `src/ground.js` den nassen Asphalt mit echtem Spiegelbild.

@@ -24,13 +24,14 @@ const boot = async () => {
   const root = document.querySelector("#intro");
   if (!reducedMotion) startFavicon();
   const intro = createIntro(root, reducedMotion);
-  const welcome = createWelcome();
+  const welcome = createWelcome(intro, reducedMotion);
   intro.risen.then(welcome.show);
   try {
     // Erst das Intro laden, dann die Modelle. Die Szene entsteht erst, wenn das Bild steht:
     // Ihr Aufbau belegt Hauptthread und Grafikkarte und ließe die Bewegung ruckeln.
     await intro.loaded;
-    preloadModels();
+    welcome.progress(0.15);
+    preloadModels((part) => welcome.progress(0.15 + 0.7 * part));
     await intro.risen;
     const { start } = await import("./main.js");
     await start(OS_URL, intro, welcome);

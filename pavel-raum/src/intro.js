@@ -13,18 +13,19 @@ const LAYERS = [
 const PASSING = { name: "district-blur", extent: 6 }; // Straßennetz, huscht nur im Sturz vorbei
 const RISE = { at: 1.2, time: 1.5 }; // Sekunden: Die Erde gleitet von unten herein
 const PAUSE = RISE.at + RISE.time; // Sekunden: Hier wartet das Intro auf den Besucher
-// Vom Start bis auf die Straße höchstens 3 Sekunden: diese Sprünge und TIME in dive.js.
+const WINDUP = 0.22; // Sekunden: Nach dem Start weicht das Bild erst zurück und holt Schwung
+// Vom Start bis auf die Straße gut 5 Sekunden: diese Sprünge und TIME in dive.js.
 const JUMPS = [
-  { at: PAUSE, time: 0.38, to: "europe" },
-  { at: PAUSE + 0.44, time: 0.38, to: "germany" },
-  { at: PAUSE + 0.88, time: 0.46, to: "berlin" },
+  { at: PAUSE + WINDUP, time: 0.8, to: "europe" },
+  { at: PAUSE + WINDUP + 1.0, time: 0.8, to: "germany" },
+  { at: PAUSE + WINDUP + 2.0, time: 0.95, to: "berlin" },
 ];
 const LAST_JUMP = JUMPS[JUMPS.length - 1];
 const LANDED = LAST_JUMP.at + LAST_JUMP.time;
 const END = LANDED;
 const LANDING = 0.86; // knapp innerhalb des Bildes, damit der weiche Rand draußen bleibt
 const DRIFT = 0.035; // so weit zoomt das Bild pro Sekunde zwischen den Sprüngen weiter
-const DIVE = 0.8; // Sekunden, Ausblenden in die 3D-Szene
+const DIVE = 1.1; // Sekunden, Ausblenden in die 3D-Szene
 const STEP = 1 / 60;
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -181,13 +182,32 @@ export const createIntro = (root, reducedMotion) => {
     }
   };
 
+  // Nachgeben beim Drücken. Liegt auf der Bühne, die Zoom-Animationen liegen auf den Bildern.
+  const press = (to, duration, easing) => {
+    if (reducedMotion) return;
+    const from = getComputedStyle(stage).transform;
+    stage.animate([{ transform: from }, { transform: `scale(${to})` }], { duration, easing, fill: "forwards" });
+  };
+
   return {
+    press: () => press(0.97, 140, "cubic-bezier(.2,.8,.3,1)"),
+    release: () => press(1, 420, "cubic-bezier(.3,1.8,.5,1)"),
     loaded: queue,
     risen: rise(),
     /** Zoomt von der Erde bis über Berlin. */
     zoom: async () => {
       const all = await animations;
       for (const a of all) a.play();
+      if (!reducedMotion) {
+        stage.animate(
+          [
+            { transform: getComputedStyle(stage).transform, easing: "cubic-bezier(.3,0,.3,1)" },
+            { transform: "scale(.94)", offset: 0.25, easing: "cubic-bezier(.5,0,.3,1)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: WINDUP * 4000, fill: "forwards" },
+        );
+      }
       await all[0].finished;
       // Alles Verdeckte freigeben, die Grafikkarte wird jetzt für die Szene gebraucht.
       for (const name of names) if (!name.startsWith("berlin")) canvases[name].remove();
