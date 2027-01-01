@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { imageUrl } from "./images.js";
 
 const REFLECTION_SCALE = 0.5; // Auflösung des Spiegelbilds gegenüber dem Bild
 
@@ -48,7 +49,7 @@ export const dryShade = (material) => {
 export const createGround = async (mesh, hidden) => {
   const loader = new THREE.TextureLoader();
   const load = async (name) => {
-    const texture = await loader.loadAsync(`${import.meta.env.BASE_URL}textures/${name}.webp`);
+    const texture = await loader.loadAsync(await imageUrl(`textures/${name}`));
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.anisotropy = 8;
     return texture;

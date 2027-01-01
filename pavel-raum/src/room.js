@@ -1,11 +1,12 @@
 import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createCrowd } from "./crowd.js";
 import { createGround, dryShade } from "./ground.js";
 import { createLights } from "./lights.js";
 import { createSky } from "./sky.js";
 import { createSkyTitle } from "./skyTitle.js";
-import { MODELS, modelUrl } from "./models.js";
+import { MODELS, takeModel } from "./models.js";
 import { createPeople } from "./people.js";
 import { createTomatoes, splatTexture } from "./tomatoes.js";
 
@@ -61,9 +62,9 @@ const createSun = (reach, target, radius) => {
 };
 
 export const loadRoom = async (renderer) => {
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // siehe tools/pack.mjs
   const load = async (name) => {
-    const { scene } = await loader.loadAsync(modelUrl(name));
+    const { scene } = await loader.parseAsync(await takeModel(name), "");
     scene.traverse((node) => {
       if (node.isMesh) node.castShadow = node.receiveShadow = true;
     });

@@ -2,6 +2,7 @@
 // Fertige Bilder und reine transform/opacity-Animationen laufen im Compositor weiter,
 // auch wenn der Aufbau der 3D-Szene den Hauptthread blockiert.
 
+import { imageUrl } from "./images.js";
 import { createPrint, createSample } from "./print.js";
 
 // Bildhöhe am Boden in Kilometern, siehe blender/intro.py.
@@ -175,7 +176,7 @@ export const createIntro = (root, { reducedMotion, onProgress, text }) => {
   let done = 0;
   const load = async (name) => {
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}intro/${name}.webp`);
+      const response = await fetch(await imageUrl(`intro/${name}`));
       if (!response.ok) throw new Error(`${response.status} ${response.url}`);
       const bitmap = await createImageBitmap(await response.blob());
       if (!reducedMotion && (name === "stars" || name === "earth")) samples[name] = createSample(bitmap);

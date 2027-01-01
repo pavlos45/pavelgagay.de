@@ -29,8 +29,13 @@ Nach einer Änderung neu erzeugen, `<teil>` ist `desk`, `computer`, `city`, `tom
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/<teil>.py
 
-Danach `python3 tools/shrink.py desk people` ausführen: Es verkleinert die eingebetteten Texturen (braucht `cwebp`).
 `desk` nach `computer` erzeugen: Der Computer wirft gebackene Kontaktschatten auf das Leder.
+Danach für das Web packen (Geometrie mit Meshopt, Texturen als WebP). Nur frisch erzeugte Modelle aus einem eigenen Ordner nehmen, jeder Lauf kostet Bildqualität:
+
+    node tools/pack.mjs <Ordner mit frischen .glb> [teil …]
+
+Bilder für Intro, Handy und Asphalt liegen als AVIF und für ältere Browser als WebP vor (`src/images.js` wählt). Die AVIF-Fassungen erzeugt `node tools/images.mjs <Ordner mit PNGs>` aus verlustfreien PNGs. Immer beide Fassungen erneuern.
+
 Holz-, Leder- und Asphaltscans in `blender/textures` und `public/textures` stammen von Poly Haven (CC0).
 
 Die Bilder des Ladebildschirms in `public/intro` entstehen aus Satellitendaten (Quellen: `public/intro/quellen.txt`):
@@ -43,5 +48,5 @@ Die Bilder des Ladebildschirms in `public/intro` entstehen aus Satellitendaten (
 Das Berlin-Bild für Handys (`public/phone/street.webp`) rendert `tools/street.js` aus der echten Szene. Nach Änderungen an der Szene neu erzeugen:
 
 1. `npm run dev`, dann http://localhost:5174/tools/street.html öffnen und `street.png` speichern. `?t=26` in der Adresse wählt den Zeitpunkt der Passanten.
-2. `cwebp -m 6 -q 70 street.png -o public/phone/street.webp`
+2. `cwebp -m 6 -q 70 street.png -o public/phone/street.webp` und `node tools/images.mjs <Ordner> street`
 3. Haben sich Kamera oder Monitor verschoben, die angezeigte Monitormitte in `MONITOR` (`src/phone.js`) eintragen.

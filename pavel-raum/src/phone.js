@@ -1,5 +1,6 @@
 // Ablauf auf Handys: Intro, ein fertiges Bild der Szene, Fahrt in den Monitor, pavel-os.
 // Das Bild rendert tools/street.js aus der echten Szene, siehe README.md.
+import { imageUrl } from "./images.js";
 import { createIntro } from "./intro.js";
 import { createWelcome } from "./welcome.js";
 
@@ -30,7 +31,7 @@ export const startPhone = async (osUrl) => {
       await intro.loaded;
       street.className = "street";
       street.alt = "";
-      street.src = `${import.meta.env.BASE_URL}phone/street.webp`;
+      street.src = await imageUrl("phone/street");
       await street.decode();
       welcome.progress("street", 1);
       return true;
